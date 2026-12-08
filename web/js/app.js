@@ -242,6 +242,8 @@ async function share() {
   const text = shareText(state.shortlist, state.feed);
   try {
     if (navigator.share) { await navigator.share({ title: "备选菜单", text }); return; }
+  } catch (e) { if (e?.name === "AbortError") return; }
+  try {
     await navigator.clipboard.writeText(text);
     toast("清单已复制，发给 TA 吧");
   } catch { toast("没能分享，请再试一次"); }
