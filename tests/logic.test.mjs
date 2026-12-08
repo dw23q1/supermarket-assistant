@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { filterRecipes, rankRecipes, shoppingList, recipeCost, shareText } from "../web/js/logic.js";
+import { filterRecipes, rankRecipes, shoppingList, recipeCost, encodeShare, decodeShare, mergeShortlist, completeCooking } from "../web/js/logic.js";
 
 const feed = JSON.parse(readFileSync(new URL("../web/data/today.json", import.meta.url)));
 
@@ -46,10 +46,31 @@ test("recipe cost scales with servings; basket covers usage", () => {
   assert.ok(c4.basket >= c4.used);
 });
 
-test("share text lists recipes and total", () => {
-  const txt = shareText([{ recipeId: feed.recipes[0].id, servings: 3 }], feed);
-  assert.match(txt, new RegExp(feed.recipes[0].zh));
-  assert.match(txt, /合计 \$/);
+test("share link round-trips and only opens in the app", () => {
+  const entries = [{ recipeId: feed.recipes[0].id, servings: 3 }, { recipeId: feed.recipes[1].id, servings: 2 }];
+  const code = encodeShare(entries);
+  assert.match(code, /^share-[0-9a-f]+$/, "hash uses only plain ASCII");
+  assert.deepEqual(decodeShare("#" + code), entries);
+  assert.equal(decodeShare("#costs"), null);
+  assert.equal(decodeShare("#share-zz"), null);
+});
+
+test("importing a shared menu merges and skips dishes not in today's feed", () => {
+  const a = feed.recipes[0].id, b = feed.recipes[1].id;
+  const r = mergeShortlist([{ recipeId: a, servings: 2 }],
+    [{ recipeId: a, servings: 4 }, { recipeId: b, servings: 1 }, { recipeId: "gone", servings: 2 }], feed);
+  assert.deepEqual(r.shortlist, [{ recipeId: a, servings: 4 }, { recipeId: b, servings: 1 }]);
+  assert.equal(r.added, 1); assert.equal(r.missing, 1);
+});
+
+test("finishing a dish removes it from the shortlist and unticks unneeded items", () => {
+  const [a, b] = feed.recipes;
+  const sl = [{ recipeId: a.id, servings: 2 }, { recipeId: b.id, servings: 2 }];
+  const checked = Object.fromEntries(shoppingList(sl, feed).items.map((i) => [i.productId, true]));
+  const r = completeCooking(sl, checked, a.id, feed);
+  assert.deepEqual(r.shortlist, [{ recipeId: b.id, servings: 2 }]);
+  const needB = new Set(b.ingredients.map((l) => l.productId));
+  assert.deepEqual(Object.keys(r.checked).sort(), [...needB].sort());
 });
 
 test("marginal cost: adding a recipe raises the menu total by exactly that amount", async () => {

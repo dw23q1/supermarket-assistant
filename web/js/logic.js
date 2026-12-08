@@ -95,20 +95,53 @@ export function marginalCost(entries, recipeId, servings, feed) {
   return round2(withIt - without);
 }
 
-/** Plain-text list for sharing with a partner. */
-export function shareText(entries, feed) {
-  const list = shoppingList(entries, feed);
-  const byId = Object.fromEntries(feed.recipes.map((r) => [r.id, r]));
-  const lines = [
-    `🛒 备选菜单（${feed.store}）`,
-    ...entries.filter((e) => byId[e.recipeId]).map((e) => `· ${byId[e.recipeId].zh} ×${e.servings} 人份`),
-    "",
-    "采购清单：",
-    ...list.items.map((i) => `☐ ${i.product.zh} — ${i.product.name} ${i.product.size} ×${i.packs}  $${i.cost.toFixed(2)}`),
-    "",
-    `合计 $${list.total.toFixed(2)}，比平时省 $${list.saving.toFixed(2)}`,
-  ];
-  return lines.join("\n");
+/**
+ * Shared menus open only inside the app: the link carries the shortlist in its #hash
+ * (hex, so it is plain ASCII), and the app turns it back into a shortlist to import.
+ */
+export const SHARE_PREFIX = "share-";
+
+export function encodeShare(entries) {
+  const json = JSON.stringify(entries.map((e) => [e.recipeId, e.servings]));
+  return SHARE_PREFIX + [...new TextEncoder().encode(json)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+export function decodeShare(hash) {
+  const h = String(hash || "").replace(/^#/, "");
+  if (!h.startsWith(SHARE_PREFIX)) return null;
+  const hex = h.slice(SHARE_PREFIX.length);
+  if (!/^(?:[0-9a-f]{2})+$/.test(hex)) return null;
+  try {
+    const bytes = new Uint8Array(hex.match(/../g).map((x) => parseInt(x, 16)));
+    const rows = JSON.parse(new TextDecoder().decode(bytes));
+    return rows
+      .filter((r) => Array.isArray(r) && typeof r[0] === "string" && Number.isInteger(r[1]) && r[1] > 0 && r[1] <= 20)
+      .map(([recipeId, servings]) => ({ recipeId, servings }));
+  } catch {
+    return null;
+  }
+}
+
+/** Merge a shared menu into mine; for a dish both have, keep the larger serving count. */
+export function mergeShortlist(mine, incoming, feed) {
+  const known = new Set(feed.recipes.map((r) => r.id));
+  const out = mine.map((e) => ({ ...e }));
+  let added = 0, missing = 0;
+  for (const e of incoming) {
+    if (!known.has(e.recipeId)) { missing++; continue; }
+    const cur = out.find((x) => x.recipeId === e.recipeId);
+    if (cur) cur.servings = Math.max(cur.servings, e.servings);
+    else { out.push({ ...e }); added++; }
+  }
+  return { shortlist: out, added, missing };
+}
+
+/** After a dish is cooked: drop it from the shortlist and untick products no longer needed. */
+export function completeCooking(shortlist, checked, recipeId, feed) {
+  const rest = shortlist.filter((e) => e.recipeId !== recipeId);
+  const still = new Set(shoppingList(rest, feed).items.map((i) => i.productId));
+  const keep = Object.fromEntries(Object.entries(checked).filter(([pid]) => still.has(pid)));
+  return { shortlist: rest, checked: keep };
 }
 
 export function round2(x) {

@@ -1,6 +1,6 @@
 import {
-  STRICTNESS, DEFAULT_FILTERS, filterRecipes, rankRecipes, shoppingList, recipeCost, shareText,
-  marginalCost,
+  STRICTNESS, DEFAULT_FILTERS, filterRecipes, rankRecipes, shoppingList, recipeCost, marginalCost,
+  encodeShare, decodeShare, mergeShortlist, completeCooking,
 } from "./logic.js";
 
 // ------------------------------------------------------------ state
@@ -253,19 +253,48 @@ function toggleShortlist(id) {
   persist(); render();
 }
 
+function shareLink() {
+  // The single-file demo runs inside a viewer frame, so it links to its public page instead.
+  const base = window.__SHARE_BASE__ || `${location.origin}${location.pathname}`;
+  return `${base}#${encodeShare(state.shortlist)}`;
+}
+
 async function share() {
-  const text = shareText(state.shortlist, state.feed);
+  const url = shareLink();
+  const n = state.shortlist.length;
+  const text = `我在超市助手里选了 ${n} 道菜，用超市助手打开就能看到菜单和采购清单：`;
   try {
-    if (navigator.share) { await navigator.share({ title: "备选菜单", text }); return; }
+    if (navigator.share) { await navigator.share({ title: "超市助手 · 共享菜单", text, url }); return; }
   } catch (e) { if (e?.name === "AbortError") return; }
   try {
-    await navigator.clipboard.writeText(text);
-    toast("清单已复制，发给 TA 吧");
-  } catch { toast("没能分享，请再试一次"); }
+    await navigator.clipboard.writeText(`${text}\n${url}`);
+    toast("链接已复制，TA 用超市助手打开即可");
+  } catch { showShareLink(url); }
+}
+
+function showShareLink(url) {
+  showSheet(`<div class="panel"><button class="close" data-close aria-label="关闭">✕</button>
+    <h2>分享菜单</h2><p class="sub">把这个链接发给 TA，TA 用超市助手打开后可以把菜单加入自己的备选。</p>
+    <textarea readonly style="width:100%;height:90px;font-size:13px;margin-top:10px">${esc(url)}</textarea></div>`);
+}
+
+function checkIncomingShare() {
+  const incoming = decodeShare(location.hash);
+  if (!incoming) return;
+  history.replaceState(null, "", location.pathname + location.search);
+  const known = incoming.filter((e) => recipeById(e.recipeId));
+  showSheet(`<div class="panel">
+    <h2>📩 TA 分享了一份菜单</h2>
+    <p class="sub">${known.length} 道菜${incoming.length > known.length ? `（${incoming.length - known.length} 道今天已下架）` : ""}</p>
+    ${known.map((e) => { const r = recipeById(e.recipeId); return `<div class="entry" style="margin-top:8px;border:1px solid var(--line)"><span>${r.emoji} ${esc(r.zh)}</span><span>${e.servings} 人份</span></div>`; }).join("")}
+    <div class="actions" style="margin-top:16px">
+      <button class="btn primary" data-import>加入我的备选</button><button class="btn" data-close>先不用</button>
+    </div></div>`);
+  checkIncomingShare.pending = incoming;
 }
 
 document.addEventListener("click", (e) => {
-  const t = e.target.closest("[data-open],[data-add],[data-cook],[data-step],[data-done],[data-star],[data-like],[data-fav],[data-close],[data-share],[data-clear],[data-es],[data-unhide],[data-tab]");
+  const t = e.target.closest("[data-open],[data-add],[data-cook],[data-step],[data-done],[data-star],[data-like],[data-fav],[data-close],[data-share],[data-clear],[data-es],[data-unhide],[data-tab],[data-import]");
   if (!t) { if (e.target.id === "sheet") closeSheet(); return; }
   const d = t.dataset;
   if (d.tab) { state.tab = d.tab; render(); window.scrollTo(0, 0); }
@@ -273,7 +302,18 @@ document.addEventListener("click", (e) => {
   else if (d.add) { toggleShortlist(d.add); if (!$("#sheet").hidden) openDetail(d.add); }
   else if (d.cook) startCooking(d.cook, 0);
   else if (d.step) startCooking(d.step, Number(d.i));
-  else if (d.done) { openRating.counted = null; openRating(d.done); }
+  else if (d.done) {
+    const r = completeCooking(state.shortlist, state.checked, d.done, state.feed);
+    const wasListed = r.shortlist.length < state.shortlist.length;
+    state.shortlist = r.shortlist; state.checked = r.checked; persist();
+    openRating.counted = null; openRating(d.done);
+    if (wasListed) toast("这道菜已完成，已从备选移除");
+  } else if (d.import !== undefined) {
+    const r = mergeShortlist(state.shortlist, checkIncomingShare.pending || [], state.feed);
+    state.shortlist = r.shortlist; persist(); closeSheet();
+    state.tab = "shortlist"; render();
+    toast(r.added ? `已加入 ${r.added} 道菜` : "这些菜已经在你的备选里");
+  }
   else if (d.star) { state.prefs[d.star].stars = Number(d.n); persist(); openRating(d.star); }
   else if (d.like) {
     const p = state.prefs[d.like];
@@ -326,6 +366,8 @@ async function init() {
   // Drop shortlist entries whose recipe is not in today's feed.
   state.shortlist = state.shortlist.filter((e) => recipeById(e.recipeId));
   persist(); render();
+  checkIncomingShare();
+  window.addEventListener("hashchange", checkIncomingShare);
 }
 
 init().catch((err) => { $("#view-recipes").innerHTML = `<div class="empty">加载失败：${esc(err.message)}</div>`; });
