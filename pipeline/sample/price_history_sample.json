@@ -1,0 +1,1475 @@
+{
+ "_note": "SAMPLE price history (illustrative).",
+ "history": {
+  "9001": [
+   {
+    "date": "2026-10-14",
+    "unitPrice": 14.5,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-21",
+    "unitPrice": 14.5,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-28",
+    "unitPrice": 14.5,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-04",
+    "unitPrice": 14.5,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-11",
+    "unitPrice": 14.5,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-18",
+    "unitPrice": 14.5,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-25",
+    "unitPrice": 14.5,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-12-02",
+    "unitPrice": 14.5,
+    "isOnSpecial": false
+   }
+  ],
+  "9002": [
+   {
+    "date": "2026-10-14",
+    "unitPrice": 13.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-21",
+    "unitPrice": 13.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-28",
+    "unitPrice": 13.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-04",
+    "unitPrice": 13.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-11",
+    "unitPrice": 13.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-18",
+    "unitPrice": 13.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-25",
+    "unitPrice": 13.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-12-02",
+    "unitPrice": 13.0,
+    "isOnSpecial": false
+   }
+  ],
+  "9003": [
+   {
+    "date": "2026-10-14",
+    "unitPrice": 13.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-21",
+    "unitPrice": 13.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-28",
+    "unitPrice": 13.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-04",
+    "unitPrice": 13.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-11",
+    "unitPrice": 13.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-18",
+    "unitPrice": 13.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-25",
+    "unitPrice": 13.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-12-02",
+    "unitPrice": 13.0,
+    "isOnSpecial": false
+   }
+  ],
+  "9004": [
+   {
+    "date": "2026-10-14",
+    "unitPrice": 24.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-21",
+    "unitPrice": 24.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-28",
+    "unitPrice": 24.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-04",
+    "unitPrice": 24.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-11",
+    "unitPrice": 24.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-18",
+    "unitPrice": 24.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-25",
+    "unitPrice": 24.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-12-02",
+    "unitPrice": 24.0,
+    "isOnSpecial": false
+   }
+  ],
+  "9005": [
+   {
+    "date": "2026-10-14",
+    "unitPrice": 26.25,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-21",
+    "unitPrice": 26.25,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-28",
+    "unitPrice": 26.25,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-04",
+    "unitPrice": 26.25,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-11",
+    "unitPrice": 26.25,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-18",
+    "unitPrice": 26.25,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-25",
+    "unitPrice": 26.25,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-12-02",
+    "unitPrice": 26.25,
+    "isOnSpecial": false
+   }
+  ],
+  "9006": [
+   {
+    "date": "2026-10-14",
+    "unitPrice": 11.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-21",
+    "unitPrice": 11.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-28",
+    "unitPrice": 11.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-04",
+    "unitPrice": 11.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-11",
+    "unitPrice": 11.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-18",
+    "unitPrice": 11.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-25",
+    "unitPrice": 11.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-12-02",
+    "unitPrice": 11.0,
+    "isOnSpecial": false
+   }
+  ],
+  "9007": [
+   {
+    "date": "2026-10-14",
+    "unitPrice": 24.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-21",
+    "unitPrice": 24.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-28",
+    "unitPrice": 24.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-04",
+    "unitPrice": 24.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-11",
+    "unitPrice": 24.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-18",
+    "unitPrice": 24.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-25",
+    "unitPrice": 24.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-12-02",
+    "unitPrice": 24.0,
+    "isOnSpecial": false
+   }
+  ],
+  "9008": [
+   {
+    "date": "2026-10-14",
+    "unitPrice": 41.67,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-21",
+    "unitPrice": 41.67,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-28",
+    "unitPrice": 41.67,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-04",
+    "unitPrice": 41.67,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-11",
+    "unitPrice": 41.67,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-18",
+    "unitPrice": 41.67,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-25",
+    "unitPrice": 41.67,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-12-02",
+    "unitPrice": 41.67,
+    "isOnSpecial": false
+   }
+  ],
+  "9009": [
+   {
+    "date": "2026-10-14",
+    "unitPrice": 45.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-21",
+    "unitPrice": 45.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-28",
+    "unitPrice": 45.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-04",
+    "unitPrice": 45.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-11",
+    "unitPrice": 45.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-18",
+    "unitPrice": 45.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-25",
+    "unitPrice": 45.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-12-02",
+    "unitPrice": 45.0,
+    "isOnSpecial": false
+   }
+  ],
+  "9010": [
+   {
+    "date": "2026-10-14",
+    "unitPrice": 23.16,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-21",
+    "unitPrice": 23.16,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-28",
+    "unitPrice": 23.16,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-04",
+    "unitPrice": 23.16,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-11",
+    "unitPrice": 23.16,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-18",
+    "unitPrice": 23.16,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-25",
+    "unitPrice": 23.16,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-12-02",
+    "unitPrice": 23.16,
+    "isOnSpecial": false
+   }
+  ],
+  "9011": [
+   {
+    "date": "2026-10-14",
+    "unitPrice": 8.86,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-21",
+    "unitPrice": 8.86,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-28",
+    "unitPrice": 8.86,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-04",
+    "unitPrice": 8.86,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-11",
+    "unitPrice": 8.86,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-18",
+    "unitPrice": 8.86,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-25",
+    "unitPrice": 8.86,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-12-02",
+    "unitPrice": 8.86,
+    "isOnSpecial": false
+   }
+  ],
+  "9012": [
+   {
+    "date": "2026-10-14",
+    "unitPrice": 6.4,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-21",
+    "unitPrice": 6.4,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-28",
+    "unitPrice": 6.4,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-04",
+    "unitPrice": 6.4,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-11",
+    "unitPrice": 6.4,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-18",
+    "unitPrice": 6.4,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-25",
+    "unitPrice": 6.4,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-12-02",
+    "unitPrice": 6.4,
+    "isOnSpecial": false
+   }
+  ],
+  "9013": [
+   {
+    "date": "2026-10-14",
+    "unitPrice": 2.25,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-21",
+    "unitPrice": 2.25,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-28",
+    "unitPrice": 2.25,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-04",
+    "unitPrice": 2.25,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-11",
+    "unitPrice": 2.25,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-18",
+    "unitPrice": 2.25,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-25",
+    "unitPrice": 2.25,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-12-02",
+    "unitPrice": 2.25,
+    "isOnSpecial": false
+   }
+  ],
+  "9014": [
+   {
+    "date": "2026-10-14",
+    "unitPrice": 2.25,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-21",
+    "unitPrice": 2.25,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-28",
+    "unitPrice": 2.25,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-04",
+    "unitPrice": 2.25,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-11",
+    "unitPrice": 2.25,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-18",
+    "unitPrice": 2.25,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-25",
+    "unitPrice": 2.25,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-12-02",
+    "unitPrice": 2.25,
+    "isOnSpecial": false
+   }
+  ],
+  "9015": [
+   {
+    "date": "2026-10-14",
+    "unitPrice": 6.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-21",
+    "unitPrice": 6.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-28",
+    "unitPrice": 6.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-04",
+    "unitPrice": 6.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-11",
+    "unitPrice": 6.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-18",
+    "unitPrice": 6.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-25",
+    "unitPrice": 6.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-12-02",
+    "unitPrice": 6.0,
+    "isOnSpecial": false
+   }
+  ],
+  "9016": [
+   {
+    "date": "2026-10-14",
+    "unitPrice": 1.65,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-21",
+    "unitPrice": 1.65,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-28",
+    "unitPrice": 1.65,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-04",
+    "unitPrice": 1.65,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-11",
+    "unitPrice": 1.65,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-18",
+    "unitPrice": 1.65,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-25",
+    "unitPrice": 1.65,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-12-02",
+    "unitPrice": 1.65,
+    "isOnSpecial": false
+   }
+  ],
+  "9017": [
+   {
+    "date": "2026-10-14",
+    "unitPrice": 13.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-21",
+    "unitPrice": 13.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-28",
+    "unitPrice": 13.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-04",
+    "unitPrice": 13.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-11",
+    "unitPrice": 13.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-18",
+    "unitPrice": 13.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-25",
+    "unitPrice": 13.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-12-02",
+    "unitPrice": 13.0,
+    "isOnSpecial": false
+   }
+  ],
+  "9018": [
+   {
+    "date": "2026-10-14",
+    "unitPrice": 4.5,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-21",
+    "unitPrice": 4.5,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-28",
+    "unitPrice": 4.5,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-04",
+    "unitPrice": 4.5,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-11",
+    "unitPrice": 4.5,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-18",
+    "unitPrice": 4.5,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-25",
+    "unitPrice": 4.5,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-12-02",
+    "unitPrice": 4.5,
+    "isOnSpecial": false
+   }
+  ],
+  "9019": [
+   {
+    "date": "2026-10-14",
+    "unitPrice": 7.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-21",
+    "unitPrice": 7.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-28",
+    "unitPrice": 7.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-04",
+    "unitPrice": 7.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-11",
+    "unitPrice": 7.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-18",
+    "unitPrice": 7.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-25",
+    "unitPrice": 7.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-12-02",
+    "unitPrice": 7.0,
+    "isOnSpecial": false
+   }
+  ],
+  "9020": [
+   {
+    "date": "2026-10-14",
+    "unitPrice": 6.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-21",
+    "unitPrice": 6.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-28",
+    "unitPrice": 6.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-04",
+    "unitPrice": 6.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-11",
+    "unitPrice": 6.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-18",
+    "unitPrice": 6.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-25",
+    "unitPrice": 6.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-12-02",
+    "unitPrice": 6.0,
+    "isOnSpecial": false
+   }
+  ],
+  "9021": [
+   {
+    "date": "2026-10-14",
+    "unitPrice": 4.89,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-21",
+    "unitPrice": 4.89,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-28",
+    "unitPrice": 4.89,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-04",
+    "unitPrice": 4.89,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-11",
+    "unitPrice": 4.89,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-18",
+    "unitPrice": 4.89,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-25",
+    "unitPrice": 4.89,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-12-02",
+    "unitPrice": 4.89,
+    "isOnSpecial": false
+   }
+  ],
+  "9022": [
+   {
+    "date": "2026-10-14",
+    "unitPrice": 2.53,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-21",
+    "unitPrice": 2.53,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-28",
+    "unitPrice": 2.53,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-04",
+    "unitPrice": 2.53,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-11",
+    "unitPrice": 2.53,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-18",
+    "unitPrice": 2.53,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-25",
+    "unitPrice": 2.53,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-12-02",
+    "unitPrice": 2.53,
+    "isOnSpecial": false
+   }
+  ],
+  "9023": [
+   {
+    "date": "2026-10-14",
+    "unitPrice": 8.29,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-21",
+    "unitPrice": 8.29,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-28",
+    "unitPrice": 8.29,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-04",
+    "unitPrice": 8.29,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-11",
+    "unitPrice": 8.29,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-18",
+    "unitPrice": 8.29,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-25",
+    "unitPrice": 8.29,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-12-02",
+    "unitPrice": 8.29,
+    "isOnSpecial": false
+   }
+  ],
+  "9024": [
+   {
+    "date": "2026-10-14",
+    "unitPrice": 17.86,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-21",
+    "unitPrice": 17.86,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-28",
+    "unitPrice": 17.86,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-04",
+    "unitPrice": 17.86,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-11",
+    "unitPrice": 17.86,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-18",
+    "unitPrice": 17.86,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-25",
+    "unitPrice": 17.86,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-12-02",
+    "unitPrice": 17.86,
+    "isOnSpecial": false
+   }
+  ],
+  "9025": [
+   {
+    "date": "2026-10-14",
+    "unitPrice": 7.5,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-21",
+    "unitPrice": 7.5,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-28",
+    "unitPrice": 7.5,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-04",
+    "unitPrice": 7.5,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-11",
+    "unitPrice": 7.5,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-18",
+    "unitPrice": 7.5,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-25",
+    "unitPrice": 7.5,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-12-02",
+    "unitPrice": 7.5,
+    "isOnSpecial": false
+   }
+  ],
+  "9026": [
+   {
+    "date": "2026-10-14",
+    "unitPrice": 6.9,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-21",
+    "unitPrice": 6.9,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-28",
+    "unitPrice": 6.9,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-04",
+    "unitPrice": 6.9,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-11",
+    "unitPrice": 6.9,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-18",
+    "unitPrice": 6.9,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-25",
+    "unitPrice": 6.9,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-12-02",
+    "unitPrice": 6.9,
+    "isOnSpecial": false
+   }
+  ],
+  "9027": [
+   {
+    "date": "2026-10-14",
+    "unitPrice": 9.9,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-21",
+    "unitPrice": 9.9,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-28",
+    "unitPrice": 9.9,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-04",
+    "unitPrice": 9.9,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-11",
+    "unitPrice": 9.9,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-18",
+    "unitPrice": 9.9,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-25",
+    "unitPrice": 9.9,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-12-02",
+    "unitPrice": 9.9,
+    "isOnSpecial": false
+   }
+  ],
+  "9028": [
+   {
+    "date": "2026-10-14",
+    "unitPrice": 12.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-21",
+    "unitPrice": 12.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-28",
+    "unitPrice": 12.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-04",
+    "unitPrice": 12.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-11",
+    "unitPrice": 12.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-18",
+    "unitPrice": 12.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-25",
+    "unitPrice": 12.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-12-02",
+    "unitPrice": 12.0,
+    "isOnSpecial": false
+   }
+  ],
+  "9029": [
+   {
+    "date": "2026-10-14",
+    "unitPrice": 2.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-21",
+    "unitPrice": 2.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-28",
+    "unitPrice": 2.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-04",
+    "unitPrice": 2.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-11",
+    "unitPrice": 2.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-18",
+    "unitPrice": 2.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-25",
+    "unitPrice": 2.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-12-02",
+    "unitPrice": 2.0,
+    "isOnSpecial": false
+   }
+  ],
+  "9030": [
+   {
+    "date": "2026-10-14",
+    "unitPrice": 2.25,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-21",
+    "unitPrice": 2.25,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-28",
+    "unitPrice": 2.25,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-04",
+    "unitPrice": 2.25,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-11",
+    "unitPrice": 2.25,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-18",
+    "unitPrice": 2.25,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-25",
+    "unitPrice": 2.25,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-12-02",
+    "unitPrice": 2.25,
+    "isOnSpecial": false
+   }
+  ],
+  "9031": [
+   {
+    "date": "2026-10-14",
+    "unitPrice": 3.9,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-21",
+    "unitPrice": 3.9,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-28",
+    "unitPrice": 3.9,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-04",
+    "unitPrice": 3.9,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-11",
+    "unitPrice": 3.9,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-18",
+    "unitPrice": 3.9,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-25",
+    "unitPrice": 3.9,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-12-02",
+    "unitPrice": 3.9,
+    "isOnSpecial": false
+   }
+  ],
+  "9032": [
+   {
+    "date": "2026-10-14",
+    "unitPrice": 2.38,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-21",
+    "unitPrice": 2.38,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-28",
+    "unitPrice": 2.38,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-04",
+    "unitPrice": 2.38,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-11",
+    "unitPrice": 2.38,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-18",
+    "unitPrice": 2.38,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-25",
+    "unitPrice": 2.38,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-12-02",
+    "unitPrice": 2.38,
+    "isOnSpecial": false
+   }
+  ],
+  "9033": [
+   {
+    "date": "2026-10-14",
+    "unitPrice": 7.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-21",
+    "unitPrice": 7.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-28",
+    "unitPrice": 7.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-04",
+    "unitPrice": 7.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-11",
+    "unitPrice": 7.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-18",
+    "unitPrice": 7.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-25",
+    "unitPrice": 7.0,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-12-02",
+    "unitPrice": 7.0,
+    "isOnSpecial": false
+   }
+  ],
+  "9034": [
+   {
+    "date": "2026-10-14",
+    "unitPrice": 4.5,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-21",
+    "unitPrice": 4.5,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-28",
+    "unitPrice": 4.5,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-04",
+    "unitPrice": 4.5,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-11",
+    "unitPrice": 4.5,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-18",
+    "unitPrice": 4.5,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-25",
+    "unitPrice": 4.5,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-12-02",
+    "unitPrice": 4.5,
+    "isOnSpecial": false
+   }
+  ],
+  "9035": [
+   {
+    "date": "2026-10-14",
+    "unitPrice": 3.9,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-21",
+    "unitPrice": 3.9,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-10-28",
+    "unitPrice": 3.9,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-04",
+    "unitPrice": 3.9,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-11",
+    "unitPrice": 3.9,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-18",
+    "unitPrice": 3.9,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-11-25",
+    "unitPrice": 3.9,
+    "isOnSpecial": false
+   },
+   {
+    "date": "2026-12-02",
+    "unitPrice": 3.9,
+    "isOnSpecial": false
+   }
+  ]
+ }
+}

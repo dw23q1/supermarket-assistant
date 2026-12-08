@@ -1,0 +1,26 @@
+"""Bundle web/ into one self-contained HTML file (dist/demo.html) for sharing a demo."""
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+WEB = ROOT / "web"
+
+html = (WEB / "index.html").read_text(encoding="utf-8")
+css = (WEB / "styles.css").read_text(encoding="utf-8")
+logic = (WEB / "js" / "logic.js").read_text(encoding="utf-8")
+app = (WEB / "js" / "app.js").read_text(encoding="utf-8")
+feed = json.loads((WEB / "data" / "today.json").read_text(encoding="utf-8"))
+
+logic = re.sub(r"^export ", "", logic, flags=re.M)
+app = re.sub(r"^import \{[^}]*\} from \"\./logic\.js\";\n", "", app, flags=re.S | re.M)
+feed_js = json.dumps(feed, ensure_ascii=False).replace("</", "<\\/")
+
+html = html.replace('<link rel="stylesheet" href="styles.css" />', f"<style>\n{css}\n</style>")
+html = html.replace("<script>window.__FEED__ = null;</script>", f"<script>window.__FEED__ = {feed_js};</script>")
+html = html.replace('<script type="module" src="js/app.js"></script>',
+                    f'<script type="module">\n{logic}\n{app}\n</script>')
+out = ROOT / "dist" / "demo.html"
+out.parent.mkdir(exist_ok=True)
+out.write_text(html, encoding="utf-8")
+print(f"wrote {out} ({out.stat().st_size // 1024} KB)")
