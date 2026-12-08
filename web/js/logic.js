@@ -87,6 +87,14 @@ export function recipeCost(recipe, servings, feed) {
   return { used, usual, basket };
 }
 
+/** How much the whole menu's shopping bill changes if this recipe is added (or was added). */
+export function marginalCost(entries, recipeId, servings, feed) {
+  const others = entries.filter((e) => e.recipeId !== recipeId);
+  const without = shoppingList(others, feed).total;
+  const withIt = shoppingList([...others, { recipeId, servings }], feed).total;
+  return round2(withIt - without);
+}
+
 /** Plain-text list for sharing with a partner. */
 export function shareText(entries, feed) {
   const list = shoppingList(entries, feed);

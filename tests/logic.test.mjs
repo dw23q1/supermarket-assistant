@@ -51,3 +51,14 @@ test("share text lists recipes and total", () => {
   assert.match(txt, new RegExp(feed.recipes[0].zh));
   assert.match(txt, /合计 \$/);
 });
+
+test("marginal cost: adding a recipe raises the menu total by exactly that amount", async () => {
+  const { marginalCost } = await import("../web/js/logic.js");
+  const [a, b] = feed.recipes;
+  const entries = [{ recipeId: a.id, servings: 2 }];
+  const m = marginalCost(entries, b.id, 2, feed);
+  const before = shoppingList(entries, feed).total;
+  const after = shoppingList([...entries, { recipeId: b.id, servings: 2 }], feed).total;
+  assert.ok(Math.abs(after - before - m) < 0.01);
+  assert.ok(m <= recipeCost(b, 2, feed).basket + 1e-9, "shared packs never make it dearer");
+});

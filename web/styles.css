@@ -7,7 +7,7 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--ink);
   font: 15px/1.45 -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; }
-#app { max-width: 560px; margin: 0 auto; padding-bottom: 84px; min-height: 100vh; }
+#app { max-width: 560px; margin: 0 auto; padding-bottom: 150px; min-height: 100vh; }
 button { font: inherit; color: inherit; cursor: pointer; }
 
 .top { padding: 18px 16px 8px; }
@@ -105,3 +105,10 @@ ol.steps li { margin-bottom: 6px; }
 .toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: rgba(29,35,32,.92); color: #fff; border-radius: 999px; padding: 8px 16px; font-size: 14px; z-index: 30; }
 .btn.sm { flex: 0 0 auto; white-space: nowrap; padding: 4px 10px; margin-left: 6px; }
 .entry .mini button.btn { width: auto; height: auto; background: var(--green); color: #fff; border-color: var(--green); }
+.menubar-wrap { position: fixed; left: 0; right: 0; bottom: calc(58px + env(safe-area-inset-bottom)); z-index: 6; max-width: 560px; margin: 0 auto; padding: 0 12px 8px; }
+.menubar { width: 100%; box-shadow: 0 4px 14px rgba(0,0,0,.18); display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left;
+  background: var(--green); color: #fff; border: 0; border-radius: var(--radius); padding: 12px 14px; font-size: 14px; }
+.menubar small { opacity: .85; font-size: 12px; }
+.menubar .mtotal { font-size: 22px; font-weight: 700; white-space: nowrap; }
+.menubar.empty-bar { background: #fff; color: var(--muted); display: block; border: 1px solid var(--line); }
+.price .now.in { color: var(--green); font-size: 16px; }

@@ -1,5 +1,6 @@
 import {
   STRICTNESS, DEFAULT_FILTERS, filterRecipes, rankRecipes, shoppingList, recipeCost, shareText,
+  marginalCost,
 } from "./logic.js";
 
 // ------------------------------------------------------------ state
@@ -82,9 +83,10 @@ function card(r) {
         <div class="stats"><span>蛋白质 <b>${r.proteinPerServing}g</b>/份</span><span><b>${r.kcalPerServing}</b> kcal/份</span><span>⏱ ${r.minutes} 分钟</span></div>
       </div>
     </div>
-    <div class="price"><span class="now">${money(c.used)}</span>
-      ${c.usual > c.used + 0.01 ? `<span class="was">${money(c.usual)}</span>` : ""}
-      <span class="per">${n} 人份食材 · 整包采购 ${money(c.basket)}</span></div>
+    <div class="price">${added
+      ? `<span class="now in">已计入菜单</span><span class="per">占菜单 ${money(marginalCost(state.shortlist, r.id, servingsFor(r.id), state.feed))}</span>`
+      : `<span class="now">+${money(marginalCost(state.shortlist, r.id, n, state.feed))}</span><span class="per">加入后菜单总价增加（${n} 人份，已扣除和其他菜共用的食材）</span>`}</div>
+    <div class="per" style="font-size:12px;color:var(--muted);margin-top:-4px">单独做这道：整包采购 ${money(c.basket)} · 实际用量 ${money(c.used)}${c.usual > c.used + 0.01 ? `（平时 ${money(c.usual)}）` : ""}</div>
     <div class="tags">${tags}</div>
     <div class="actions">
       <button class="btn ${added ? "added" : "primary"}" data-add="${r.id}">${added ? "✓ 已在备选" : "＋ 加入备选"}</button>
@@ -97,10 +99,23 @@ function renderRecipes() {
   const all = state.feed.recipes;
   const hidden = all.filter((r) => state.prefs[r.id]?.like === false).length;
   const list = rankRecipes(filterRecipes(all, state.filters, state.prefs), state.prefs);
+  $("#menubar").innerHTML = menuBar();
   $("#view-recipes").innerHTML = `
     <div class="count">今天为你挑了 ${list.length} 道（共 ${all.length} 道）${hidden ? ` · 已隐藏不喜欢的 ${hidden} 道 <a href="#" data-unhide>恢复</a>` : ""}</div>
     ${list.length ? `<div class="list">${list.map(card).join("")}</div>`
       : `<div class="empty">没有符合条件的食谱。<br>试试放宽「打折要求」或「蛋白质」。</div>`}`;
+}
+
+function menuBar() {
+  const entries = state.shortlist.filter((e) => recipeById(e.recipeId));
+  if (!entries.length) {
+    return `<div class="menubar empty-bar">还没选菜。点「加入备选」后，这里显示<b>整个菜单</b>的总价。</div>`;
+  }
+  const l = shoppingList(entries, state.feed);
+  const servings = entries.reduce((s, e) => s + e.servings, 0);
+  return `<button class="menubar" data-tab="shortlist">
+    <span>我的菜单 · ${entries.length} 道菜 · 共 ${servings} 份<br><small>${l.saving > 0.01 ? `比平时省 ${money(l.saving)} · ` : ""}平均每份 ${money(l.total / servings)}</small></span>
+    <span class="mtotal">${money(l.total)} <small>看清单 ›</small></span></button>`;
 }
 
 function renderFavs() {
@@ -122,7 +137,7 @@ function renderShortlist() {
   const left = list.items.filter((i) => !state.checked[i.productId]).length;
   el.innerHTML = `<div class="list">
     <div class="shop-sum">
-      <div class="per" style="color:var(--muted);font-size:13px">${esc(state.feed.store)} · 预计花费</div>
+      <div class="per" style="color:var(--muted);font-size:13px">整个菜单合计 · ${esc(state.feed.store)}</div>
       <div class="total">${money(list.total)} ${list.saving > 0.01 ? `<span class="tag deal" style="font-size:13px;vertical-align:middle">比平时省 ${money(list.saving)}</span>` : ""}</div>
       <div style="font-size:13px;color:var(--muted)">按整包计价 · 还剩 ${left} 样没拿</div>
       <div class="actions" style="margin-top:6px"><button class="btn primary" data-share>分享给 TA</button><button class="btn" data-clear>清空备选</button></div>
@@ -296,11 +311,12 @@ function render() {
   for (const v of ["recipes", "shortlist", "favs"]) $(`#view-${v}`).hidden = state.tab !== v;
   document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === state.tab));
   $("#filters").hidden = state.tab !== "recipes";
+  $("#menubar").hidden = state.tab === "shortlist";
   const badge = $("#shortlist-badge");
   badge.hidden = !state.shortlist.length; badge.textContent = state.shortlist.length;
   if (state.tab === "recipes") renderRecipes();
   if (state.tab === "shortlist") renderShortlist();
-  if (state.tab === "favs") renderFavs();
+  if (state.tab === "favs") { renderFavs(); $("#menubar").innerHTML = menuBar(); }
 }
 
 async function init() {
