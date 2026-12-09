@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-09T18:54:59+00:00",
+ "generatedAt": "2026-12-09T18:57:56+00:00",
  "store": "Coles 悉尼 CBD（邮编 2000）",
  "isSample": true,
  "rejectedRows": 0,
@@ -734,6 +734,7 @@
    "en": "Tuna tomato pasta",
    "emoji": "🥫",
    "minutes": 20,
+   "image": null,
    "cuisine": "western",
    "courses": [
     "main"
@@ -794,6 +795,7 @@
    "en": "Garlic prawn noodles",
    "emoji": "🍤",
    "minutes": 20,
+   "image": null,
    "cuisine": "chinese",
    "courses": [
     "main"
@@ -848,6 +850,7 @@
    "en": "Beef & broccoli stir-fry",
    "emoji": "🥦",
    "minutes": 20,
+   "image": null,
    "cuisine": "chinese",
    "courses": [
     "side"
@@ -904,6 +907,7 @@
    "en": "Chicken & broccoli fried rice",
    "emoji": "🍚",
    "minutes": 25,
+   "image": null,
    "cuisine": "chinese",
    "courses": [
     "main"
@@ -966,6 +970,7 @@
    "en": "Bacon & mushroom pasta",
    "emoji": "🥓",
    "minutes": 25,
+   "image": null,
    "cuisine": "western",
    "courses": [
     "main"
@@ -1031,6 +1036,7 @@
    "en": "Salmon, sweet potato & broccoli traybake",
    "emoji": "🐟",
    "minutes": 35,
+   "image": null,
    "cuisine": "western",
    "courses": [
     "main"
@@ -1086,6 +1092,7 @@
    "en": "Chicken noodle soup",
    "emoji": "🍜",
    "minutes": 25,
+   "image": null,
    "cuisine": "chinese",
    "courses": [
     "main"
@@ -1146,6 +1153,7 @@
    "en": "Chickpea & spinach curry",
    "emoji": "🍛",
    "minutes": 25,
+   "image": null,
    "cuisine": "indian",
    "courses": [
     "side"
@@ -1214,6 +1222,7 @@
    "en": "Yoghurt overnight oats",
    "emoji": "🥣",
    "minutes": 5,
+   "image": null,
    "cuisine": "western",
    "courses": [
     "main"
@@ -1270,6 +1279,7 @@
    "en": "Beef bolognese",
    "emoji": "🍝",
    "minutes": 35,
+   "image": null,
    "cuisine": "western",
    "courses": [
     "main"
@@ -1332,6 +1342,7 @@
    "en": "Lentil & vegetable soup",
    "emoji": "🍲",
    "minutes": 30,
+   "image": null,
    "cuisine": "western",
    "courses": [
     "side"
@@ -1398,6 +1409,7 @@
    "en": "Chicken thigh & potato traybake",
    "emoji": "🍗",
    "minutes": 45,
+   "image": null,
    "cuisine": "western",
    "courses": [
     "main"
@@ -1458,6 +1470,7 @@
    "en": "Beef mince & tofu braise",
    "emoji": "🥘",
    "minutes": 20,
+   "image": null,
    "cuisine": "chinese",
    "courses": [
     "side"
@@ -1513,6 +1526,7 @@
    "en": "Pork mince with green beans",
    "emoji": "🫘",
    "minutes": 20,
+   "image": null,
    "cuisine": "chinese",
    "courses": [
     "side"
@@ -1567,6 +1581,7 @@
    "en": "Cumin lamb with capsicum",
    "emoji": "🐑",
    "minutes": 20,
+   "image": null,
    "cuisine": "chinese",
    "courses": [
     "side"
@@ -1623,6 +1638,7 @@
    "en": "Tomato & egg on rice",
    "emoji": "🍅",
    "minutes": 15,
+   "image": null,
    "cuisine": "chinese",
    "courses": [
     "main"

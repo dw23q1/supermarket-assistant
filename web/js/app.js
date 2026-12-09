@@ -192,7 +192,8 @@ function openDetail(id) {
   const added = inShortlist(id);
   showSheet(`<div class="panel">
     <button class="close" data-close aria-label="关闭">✕</button>
-    <h2>${r.emoji} ${esc(r.zh)}</h2>
+    ${r.image ? `<img class="detail-img" src="${esc(r.image)}" alt="${esc(r.zh)}"><p class="img-note">图片为示意</p>` : ""}
+    <h2>${r.image ? "" : r.emoji + " "}${esc(r.zh)}</h2>
     <div class="stats"><span>蛋白质 <b>${r.proteinPerServing}g</b>/份</span><span><b>${r.kcalPerServing}</b> kcal/份</span><span>⏱ ${r.minutes} 分钟</span><span>${n} 人份 <b>${money(c.used)}</b></span></div>
     <h4>食材（${n} 人份）</h4>
     ${r.ingredients.map((l) => { const p = state.feed.products[l.productId]; return `<div class="ing">

@@ -146,7 +146,7 @@ def build_recipe(tpl, chosen, ingredients):
     savings_pct = max(0.0, (usual - cost) / usual * 100) if usual else 0.0
     recipe = {
         "id": tpl["id"], "zh": tpl["zh"], "en": tpl["en"], "emoji": tpl.get("emoji", "🍽️"),
-        "minutes": tpl["minutes"], "cuisine": tpl["cuisine"], "courses": list(tpl["courses"]),
+        "minutes": tpl["minutes"], "image": recipe_image(tpl["id"]), "cuisine": tpl["cuisine"], "courses": list(tpl["courses"]),
         "ingredients": lines, "pantry": tpl.get("pantry", []),
         "steps": tpl["steps"],
         "proteinPerServing": round(protein, 1), "kcalPerServing": round(kcal),
@@ -162,6 +162,17 @@ def build_recipe(tpl, chosen, ingredients):
     recipe["score"] = round(savings_pct + 8 * recipe["mainRealDealCount"]
                             + protein / max(kcal, 1) * 100, 2)
     return recipe, None
+
+
+IMAGE_DIR = ROOT / "web" / "images"
+
+
+def recipe_image(recipe_id: str):
+    """Relative path of the dish photo if one is in web/images/, else None (the app shows the emoji)."""
+    for ext in ("webp", "jpg", "png"):
+        if (IMAGE_DIR / f"{recipe_id}.{ext}").exists():
+            return f"images/{recipe_id}.{ext}"
+    return None
 
 
 def check_tags(library, tags) -> None:

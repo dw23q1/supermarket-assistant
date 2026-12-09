@@ -108,3 +108,12 @@ def test_check_tags_rejects_unknown_or_missing_tags():
         g.check_tags([{"id": "x", "cuisine": "klingon", "courses": ["main"]}], tags)
     with pytest.raises(ValueError):
         g.check_tags([{"id": "x", "cuisine": "chinese", "courses": []}], tags)
+
+
+def test_recipe_image_is_relative_path_when_file_exists(tmp_path, monkeypatch):
+    monkeypatch.setattr(g, "IMAGE_DIR", tmp_path)
+    assert g.recipe_image("tuna-pasta") is None
+    (tmp_path / "tuna-pasta.jpg").write_bytes(b"x")
+    assert g.recipe_image("tuna-pasta") == "images/tuna-pasta.jpg"
+    (tmp_path / "tuna-pasta.webp").write_bytes(b"x")
+    assert g.recipe_image("tuna-pasta") == "images/tuna-pasta.webp", "webp preferred"
