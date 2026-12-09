@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-09T19:21:11+00:00",
+ "generatedAt": "2026-12-09T19:27:19+00:00",
  "store": "Coles 悉尼 CBD（邮编 2000）",
  "isSample": true,
  "rejectedRows": 0,
@@ -735,7 +735,6 @@
    "emoji": "🥫",
    "minutes": 20,
    "activeMinutes": 10,
-   "image": null,
    "cuisine": "western",
    "courses": [
     "main"
@@ -788,6 +787,8 @@
    "dealLevel": 2,
    "realDealCount": 3,
    "mainRealDealCount": 2,
+   "image": "https://images.unsplash.com/photo-1606325625602-2efd3bc49abd?w=900&h=600&fit=crop&q=70&auto=format",
+   "imageCredit": "https://unsplash.com/photos/pasta-dish-on-white-ceramic-bowl-dHS6ftEzzJA",
    "score": 59.91
   },
   {
@@ -797,7 +798,6 @@
    "emoji": "🍤",
    "minutes": 20,
    "activeMinutes": 15,
-   "image": null,
    "cuisine": "chinese",
    "courses": [
     "main"
@@ -844,6 +844,8 @@
    "dealLevel": 2,
    "realDealCount": 1,
    "mainRealDealCount": 1,
+   "image": "https://images.unsplash.com/photo-1563379926898-05f4575a45d8?w=900&h=600&fit=crop&q=70&auto=format",
+   "imageCredit": "https://unsplash.com/photos/cooked-noodles-with-shrimps-r01ZopTiEV8",
    "score": 55.26
   },
   {
@@ -853,7 +855,6 @@
    "emoji": "🥦",
    "minutes": 20,
    "activeMinutes": 15,
-   "image": null,
    "cuisine": "chinese",
    "courses": [
     "side"
@@ -902,6 +903,8 @@
    "dealLevel": 3,
    "realDealCount": 3,
    "mainRealDealCount": 2,
+   "image": "https://images.unsplash.com/photo-1783375175952-705a0600e05c?w=900&h=600&fit=crop&q=70&auto=format",
+   "imageCredit": "https://unsplash.com/photos/a-bowl-of-beef-and-broccoli-with-white-rice-BA2UZ6w8JfY",
    "score": 50.61
   },
   {
@@ -911,7 +914,6 @@
    "emoji": "🍚",
    "minutes": 25,
    "activeMinutes": 15,
-   "image": null,
    "cuisine": "chinese",
    "courses": [
     "main"
@@ -966,6 +968,8 @@
    "dealLevel": 2,
    "realDealCount": 3,
    "mainRealDealCount": 2,
+   "image": "https://images.unsplash.com/photo-1512058564366-18510be2db19?w=900&h=600&fit=crop&q=70&auto=format",
+   "imageCredit": "https://unsplash.com/photos/bowl-of-fried-rice-oT7_v-I0hHg",
    "score": 48.73
   },
   {
@@ -975,7 +979,6 @@
    "emoji": "🥓",
    "minutes": 25,
    "activeMinutes": 15,
-   "image": null,
    "cuisine": "western",
    "courses": [
     "main"
@@ -1033,6 +1036,8 @@
    "dealLevel": 2,
    "realDealCount": 2,
    "mainRealDealCount": 2,
+   "image": "https://images.unsplash.com/photo-1608219992759-8d74ed8d76eb?w=900&h=600&fit=crop&q=70&auto=format",
+   "imageCredit": "https://unsplash.com/photos/pasta-dish-on-white-ceramic-bowl-wTBGTwHlf0c",
    "score": 39.03
   },
   {
@@ -1042,7 +1047,6 @@
    "emoji": "🐟",
    "minutes": 35,
    "activeMinutes": 10,
-   "image": null,
    "cuisine": "western",
    "courses": [
     "main"
@@ -1090,6 +1094,8 @@
    "dealLevel": 2,
    "realDealCount": 2,
    "mainRealDealCount": 1,
+   "image": "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=900&h=600&fit=crop&q=70&auto=format",
+   "imageCredit": "https://unsplash.com/photos/grilled-fish-cooked-vegetables-and-fork-on-plate-bpPTlXWTOvg",
    "score": 38.76
   },
   {
@@ -1099,7 +1105,6 @@
    "emoji": "🍜",
    "minutes": 25,
    "activeMinutes": 12,
-   "image": null,
    "cuisine": "chinese",
    "courses": [
     "main"
@@ -1152,6 +1157,8 @@
    "dealLevel": 2,
    "realDealCount": 2,
    "mainRealDealCount": 1,
+   "image": "https://images.unsplash.com/photo-1555126634-323283e090fa?w=900&h=600&fit=crop&q=70&auto=format",
+   "imageCredit": "https://unsplash.com/photos/noddle-dish-on-white-ceramic-bowl-H5Hj8QV2Tx4",
    "score": 34.31
   },
   {
@@ -1161,7 +1168,6 @@
    "emoji": "🍛",
    "minutes": 25,
    "activeMinutes": 15,
-   "image": null,
    "cuisine": "indian",
    "courses": [
     "side"
@@ -1222,6 +1228,8 @@
    "dealLevel": 1,
    "realDealCount": 3,
    "mainRealDealCount": 1,
+   "image": "https://images.unsplash.com/photo-1654199903998-e49181b41a95?w=900&h=600&fit=crop&q=70&auto=format",
+   "imageCredit": "https://unsplash.com/photos/a-bowl-of-food-with-broccoli-and-chickpeas-IA0iyiBPfDM",
    "score": 28.0
   },
   {
@@ -1231,7 +1239,6 @@
    "emoji": "🥣",
    "minutes": 5,
    "activeMinutes": 5,
-   "image": null,
    "cuisine": "western",
    "courses": [
     "main"
@@ -1280,6 +1287,8 @@
    "dealLevel": 1,
    "realDealCount": 1,
    "mainRealDealCount": 1,
+   "image": "https://images.unsplash.com/photo-1490371475955-4cb3bfc72f71?w=900&h=600&fit=crop&q=70&auto=format",
+   "imageCredit": "https://unsplash.com/photos/granola-and-yoghurt-filled-mason-jar-LzrMzmVWhJw",
    "score": 27.09
   },
   {
@@ -1289,7 +1298,6 @@
    "emoji": "🍝",
    "minutes": 35,
    "activeMinutes": 15,
-   "image": null,
    "cuisine": "western",
    "courses": [
     "main"
@@ -1344,6 +1352,8 @@
    "dealLevel": 1,
    "realDealCount": 1,
    "mainRealDealCount": 1,
+   "image": "https://images.unsplash.com/photo-1761545832779-bc0b4290fc5e?w=900&h=600&fit=crop&q=70&auto=format",
+   "imageCredit": "https://unsplash.com/photos/spaghetti-bolognese-served-on-a-teal-plate-with-garnishes-rQCBC9EgoDE",
    "score": 24.94
   },
   {
@@ -1353,7 +1363,6 @@
    "emoji": "🍲",
    "minutes": 30,
    "activeMinutes": 10,
-   "image": null,
    "cuisine": "western",
    "courses": [
     "side"
@@ -1412,6 +1421,8 @@
    "dealLevel": 1,
    "realDealCount": 1,
    "mainRealDealCount": 0,
+   "image": "https://images.unsplash.com/photo-1605909388460-74ec8b204127?w=900&h=600&fit=crop&q=70&auto=format",
+   "imageCredit": "https://unsplash.com/photos/soup-in-white-ceramic-bowl-KGw62KtHzxA",
    "score": 13.68
   },
   {
@@ -1421,7 +1432,6 @@
    "emoji": "🍗",
    "minutes": 45,
    "activeMinutes": 10,
-   "image": null,
    "cuisine": "western",
    "courses": [
     "main"
@@ -1474,6 +1484,8 @@
    "dealLevel": 1,
    "realDealCount": 1,
    "mainRealDealCount": 0,
+   "image": "https://images.unsplash.com/photo-1615557960916-5f4791effe9d?w=900&h=600&fit=crop&q=70&auto=format",
+   "imageCredit": "https://unsplash.com/photos/grilled-meat-on-black-round-plate-YMkX5NjURhk",
    "score": 10.42
   },
   {
@@ -1483,7 +1495,6 @@
    "emoji": "🥘",
    "minutes": 20,
    "activeMinutes": 12,
-   "image": null,
    "cuisine": "chinese",
    "courses": [
     "side"
@@ -1531,6 +1542,8 @@
    "dealLevel": 1,
    "realDealCount": 1,
    "mainRealDealCount": 0,
+   "image": "https://images.unsplash.com/photo-1788603930622-636954e00065?w=900&h=600&fit=crop&q=70&auto=format",
+   "imageCredit": "https://unsplash.com/photos/mapo-tofu-with-green-onions-zEY4cH_QADs",
    "score": 9.92
   },
   {
@@ -1540,7 +1553,6 @@
    "emoji": "🫘",
    "minutes": 20,
    "activeMinutes": 15,
-   "image": null,
    "cuisine": "chinese",
    "courses": [
     "side"
@@ -1587,6 +1599,8 @@
    "dealLevel": 1,
    "realDealCount": 1,
    "mainRealDealCount": 0,
+   "image": null,
+   "imageCredit": null,
    "score": 7.56
   },
   {
@@ -1596,7 +1610,6 @@
    "emoji": "🐑",
    "minutes": 20,
    "activeMinutes": 15,
-   "image": null,
    "cuisine": "chinese",
    "courses": [
     "side"
@@ -1645,6 +1658,8 @@
    "dealLevel": 1,
    "realDealCount": 1,
    "mainRealDealCount": 0,
+   "image": "https://images.unsplash.com/photo-1707056503922-91c9ebaf0774?w=900&h=600&fit=crop&q=70&auto=format",
+   "imageCredit": "https://unsplash.com/photos/a-pan-filled-with-meat-and-vegetables-next-to-garlic-nLdvS9zn4x4",
    "score": 7.51
   },
   {
@@ -1654,7 +1669,6 @@
    "emoji": "🍅",
    "minutes": 15,
    "activeMinutes": 10,
-   "image": null,
    "cuisine": "chinese",
    "courses": [
     "main"
@@ -1702,6 +1716,8 @@
    "dealLevel": 1,
    "realDealCount": 1,
    "mainRealDealCount": 0,
+   "image": "https://images.unsplash.com/photo-1629180052394-bedb0e4445fd?w=900&h=600&fit=crop&q=70&auto=format",
+   "imageCredit": "https://unsplash.com/photos/cooked-food-on-white-ceramic-plate-6QE9lltiDvc",
    "score": 7.4
   }
  ],
