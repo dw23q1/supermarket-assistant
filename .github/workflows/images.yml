@@ -1,0 +1,42 @@
+# Manually run: Actions > "Generate dish images" > Run workflow.
+# Needs the repository secret OPENAI_API_KEY. Pushes the images to the
+# branch auto/dish-images so they go through a PR like every other change.
+name: Generate dish images
+
+on:
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Regenerate images that already exist"
+        type: boolean
+        default: false
+      quality:
+        description: "low / medium / high"
+        default: medium
+
+permissions:
+  contents: write
+
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Generate images
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: python3 scripts/generate_images.py --quality "${{ inputs.quality }}" ${{ inputs.force && '--force' || '' }}
+      - name: Point today.json at the images
+        run: python3 pipeline/generate.py
+      - name: Push to auto/dish-images
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B auto/dish-images
+          git add web/images web/data/today.json
+          git commit -m "Add generated dish images" || { echo "nothing new"; exit 0; }
+          git push -f origin auto/dish-images

@@ -117,3 +117,14 @@ def test_recipe_image_is_relative_path_when_file_exists(tmp_path, monkeypatch):
     assert g.recipe_image("tuna-pasta") == "images/tuna-pasta.jpg"
     (tmp_path / "tuna-pasta.webp").write_bytes(b"x")
     assert g.recipe_image("tuna-pasta") == "images/tuna-pasta.webp", "webp preferred"
+
+
+def test_every_recipe_has_an_image_prompt_and_request_is_landscape_webp():
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+    import generate_images as gi
+    prompts = json.loads(gi.PROMPTS.read_text(encoding="utf-8"))
+    ids = [r["id"] for r in json.loads(gi.LIBRARY.read_text(encoding="utf-8"))["recipes"]]
+    assert set(ids) <= set(prompts["dishes"])
+    body = gi.build_request("m", gi.prompt_for(ids[0], prompts), "medium")
+    assert body["size"] == "1536x1024" and body["output_format"] == "webp"
+    assert body["prompt"].startswith(prompts["prefix"])
