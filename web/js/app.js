@@ -1,5 +1,5 @@
 import {
-  STRICTNESS, DEFAULT_FILTERS, filterRecipes, rankRecipes, shoppingList, recipeCost, marginalCost,
+  STRICTNESS, ALL, normalizeFilters, availableCuisines, tagName, filterRecipes, rankRecipes, shoppingList, recipeCost, marginalCost,
   encodeShare, decodeShare, mergeShortlist, completeCooking,
 } from "./logic.js";
 
@@ -11,7 +11,7 @@ const save = (k, v) => localStorage.setItem(LS + k, JSON.stringify(v));
 const state = {
   feed: null,
   tab: "recipes",
-  filters: { ...DEFAULT_FILTERS, ...load("filters", {}) },
+  filters: normalizeFilters(load("filters", {})),
   shortlist: load("shortlist", []),   // [{recipeId, servings}]
   prefs: load("prefs", {}),           // {recipeId: {stars, like: true|false, fav, cooked}}
   checked: load("checked", {}),       // {productId: true}
@@ -33,22 +33,30 @@ function toast(msg) {
 }
 
 // ------------------------------------------------------------ filters
-const PROTEIN_OPTS = [0, 20, 30, 40];
-
 function renderFilters() {
   const f = state.filters;
+  const tags = state.feed.tags;
+  const cuisines = availableCuisines(state.feed.recipes, tags);
+  if (f.cuisine !== ALL && !cuisines.some((c) => c.id === f.cuisine)) f.cuisine = ALL;
+  const chip = (on, act, v, label, extra = "") =>
+    `<button class="chip ${on ? "on" : ""}" data-act="${act}" data-v="${esc(v)}" aria-pressed="${on}" ${extra}>${esc(label)}</button>`;
   $("#filters").innerHTML = `
     <div class="frow"><span class="flabel">几人份</span>
       <span class="stepper"><button data-act="serv" data-d="-1" aria-label="减少">−</button>
       <span>${f.servings} 人</span><button data-act="serv" data-d="1" aria-label="增加">＋</button></span>
-      <span class="flabel" style="margin-left:8px">清真</span>
-      <button class="chip ${f.halal ? "on" : ""}" data-act="halal">${f.halal ? "仅清真 ✓" : "不限"}</button>
-    </div>
-    <div class="frow"><span class="flabel">蛋白质/份</span>
-      ${PROTEIN_OPTS.map((p) => `<button class="chip ${f.minProtein === p ? "on" : ""}" data-act="prot" data-v="${p}">${p ? `≥${p}g` : "不限"}</button>`).join("")}
+      ${chip(f.proteinFirst, "protein", "", "蛋白质优先")}
+      ${chip(f.halal, "halal", "", "清真")}
     </div>
     <div class="frow"><span class="flabel">打折要求</span>
-      ${STRICTNESS.map((s) => `<button class="chip ${f.strictness === s.level ? "on" : ""}" data-act="strict" data-v="${s.level}" title="${s.hint}">${s.label}</button>`).join("")}
+      ${STRICTNESS.map((s) => chip(f.strictness === s.level, "strict", s.level, s.label, `title="${s.hint}"`)).join("")}
+    </div>
+    <div class="frow scroll-x" role="group" aria-label="菜系">
+      ${chip(f.cuisine === ALL, "cuisine", ALL, "全部菜系")}
+      ${cuisines.map((c) => chip(f.cuisine === c.id, "cuisine", c.id, c.zh)).join("")}
+    </div>
+    <div class="frow" role="group" aria-label="类型">
+      ${chip(f.course === ALL, "course", ALL, "全部")}
+      ${(tags?.courses || []).map((c) => chip(f.course === c.id, "course", c.id, c.zh)).join("")}
     </div>`;
 }
 
@@ -57,8 +65,10 @@ $("#filters").addEventListener("click", (e) => {
   const f = state.filters;
   if (b.dataset.act === "serv") f.servings = Math.min(8, Math.max(1, f.servings + Number(b.dataset.d)));
   if (b.dataset.act === "halal") f.halal = !f.halal;
-  if (b.dataset.act === "prot") f.minProtein = Number(b.dataset.v);
+  if (b.dataset.act === "protein") f.proteinFirst = !f.proteinFirst;
   if (b.dataset.act === "strict") f.strictness = Number(b.dataset.v);
+  if (b.dataset.act === "cuisine") f.cuisine = b.dataset.v;
+  if (b.dataset.act === "course") f.course = b.dataset.v;
   persist(); render();
 });
 
@@ -69,6 +79,8 @@ function card(r) {
   const p = state.prefs[r.id] || {};
   const added = inShortlist(r.id);
   const tags = [
+    `<span class="tag kind">${esc(tagName(state.feed.tags, "cuisines", r.cuisine))}</span>`,
+    ...(r.courses || []).map((c) => `<span class="tag kind">${esc(tagName(state.feed.tags, "courses", c))}</span>`),
     r.savingsPct >= 5 ? `<span class="tag deal">比平时省 ${r.savingsPct}%</span>` : "",
     r.mainRealDealCount ? `<span class="tag deal">主料特价 ×${r.mainRealDealCount}</span>` : "",
     r.halal ? `<span class="tag halal">${r.hasMeat ? "无猪肉·肉需认准清真" : "清真友好"}</span>` : "",
@@ -98,12 +110,13 @@ function card(r) {
 function renderRecipes() {
   const all = state.feed.recipes;
   const hidden = all.filter((r) => state.prefs[r.id]?.like === false).length;
-  const list = rankRecipes(filterRecipes(all, state.filters, state.prefs), state.prefs);
+  const list = rankRecipes(filterRecipes(all, state.filters, state.prefs), state.prefs,
+    { proteinFirst: state.filters.proteinFirst });
   $("#menubar").innerHTML = menuBar();
   $("#view-recipes").innerHTML = `
     <div class="count">今天为你挑了 ${list.length} 道（共 ${all.length} 道）${hidden ? ` · 已隐藏不喜欢的 ${hidden} 道 <a href="#" data-unhide>恢复</a>` : ""}</div>
     ${list.length ? `<div class="list">${list.map(card).join("")}</div>`
-      : `<div class="empty">没有符合条件的食谱。<br>试试放宽「打折要求」或「蛋白质」。</div>`}`;
+      : `<div class="empty">没有符合条件的食谱。<br>试试放宽「打折要求」，或换一个菜系。</div>`}`;
 }
 
 function menuBar() {

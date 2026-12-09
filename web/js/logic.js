@@ -1,28 +1,53 @@
 // Pure functions shared by the app and the tests. No DOM access here.
 
+// "不限" was removed: every dish shown has at least one real deal.
 export const STRICTNESS = [
-  { level: 0, label: "不限", hint: "所有食谱" },
   { level: 1, label: "有特价", hint: "至少一样食材真打折" },
   { level: 2, label: "主料特价", hint: "主料全部真打折" },
   { level: 3, label: "全特价", hint: "每样食材都真打折" },
 ];
 
-export const DEFAULT_FILTERS = { servings: 2, minProtein: 0, halal: false, strictness: 1 };
+export const ALL = "all";
+export const DEFAULT_FILTERS = {
+  servings: 2, proteinFirst: false, halal: false, strictness: 1, cuisine: ALL, course: ALL,
+};
 
 const LIKE_BOOST = 25;
 const FAV_BOOST = 15;
 const STAR_WEIGHT = 4; // (stars - 3) * weight, so 5 stars = +8, 1 star = -8
 
-/** Apply the four filters and remove disliked recipes. */
+/** Saved filters from older versions: drop the protein tiers and the "不限" deal level. */
+export function normalizeFilters(saved = {}) {
+  const f = { ...DEFAULT_FILTERS, ...saved };
+  delete f.minProtein;
+  if (!STRICTNESS.some((s) => s.level === f.strictness)) f.strictness = DEFAULT_FILTERS.strictness;
+  f.proteinFirst = Boolean(f.proteinFirst);
+  return f;
+}
+
+/** Apply the filters and remove disliked recipes. Protein no longer filters; it only sorts. */
 export function filterRecipes(recipes, filters, prefs = {}) {
+  const f = normalizeFilters(filters);
   return recipes.filter((r) => {
     const p = prefs[r.id];
     if (p && p.like === false) return false;
-    if (r.proteinPerServing < (filters.minProtein || 0)) return false;
-    if (filters.halal && !r.halal) return false;
-    if (r.dealLevel < (filters.strictness || 0)) return false;
+    if (f.halal && !r.halal) return false;
+    if (r.dealLevel < f.strictness) return false;
+    if (f.cuisine !== ALL && r.cuisine !== f.cuisine) return false;
+    if (f.course !== ALL && !(r.courses || []).includes(f.course)) return false;
     return true;
   });
+}
+
+/** Cuisines (in tags.json order) that have at least one of the given recipes, so no chip leads nowhere. */
+export function availableCuisines(recipes, tags) {
+  const present = new Set(recipes.map((r) => r.cuisine));
+  return (tags?.cuisines || []).filter((c) => present.has(c.id));
+}
+
+/** Display name of a tag id, e.g. tagName(feed.tags, "cuisines", "chinese") -> "中餐". */
+export function tagName(tags, kind, id) {
+  return (tags?.[kind] || []).find((t) => t.id === id)?.zh ?? id;
 }
 
 /** Personal score on top of the shared daily score. */
@@ -35,8 +60,11 @@ export function personalScore(recipe, prefs = {}) {
   return s;
 }
 
-export function rankRecipes(recipes, prefs = {}) {
-  return [...recipes].sort((a, b) => personalScore(b, prefs) - personalScore(a, prefs));
+/** Personal ranking; with proteinFirst, protein per serving decides and the personal score breaks ties. */
+export function rankRecipes(recipes, prefs = {}, { proteinFirst = false } = {}) {
+  return [...recipes].sort((a, b) =>
+    (proteinFirst ? b.proteinPerServing - a.proteinPerServing : 0)
+    || personalScore(b, prefs) - personalScore(a, prefs));
 }
 
 /** Grams needed of each product for a list of {recipeId, servings}. */

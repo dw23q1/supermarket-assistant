@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-09T18:10:48+00:00",
+ "generatedAt": "2026-12-09T18:48:17+00:00",
  "store": "Coles 悉尼 CBD（邮编 2000）",
  "isSample": true,
  "rejectedRows": 0,
@@ -685,6 +685,48 @@
    }
   }
  },
+ "tags": {
+  "cuisines": [
+   {
+    "id": "chinese",
+    "zh": "中餐"
+   },
+   {
+    "id": "korean",
+    "zh": "韩餐"
+   },
+   {
+    "id": "vietnamese",
+    "zh": "越南菜"
+   },
+   {
+    "id": "japanese",
+    "zh": "日料"
+   },
+   {
+    "id": "thai",
+    "zh": "泰餐"
+   },
+   {
+    "id": "indian",
+    "zh": "印度菜"
+   },
+   {
+    "id": "western",
+    "zh": "西餐"
+   }
+  ],
+  "courses": [
+   {
+    "id": "main",
+    "zh": "主食"
+   },
+   {
+    "id": "side",
+    "zh": "配菜"
+   }
+  ]
+ },
  "recipes": [
   {
    "id": "tuna-pasta",
@@ -692,6 +734,10 @@
    "en": "Tuna tomato pasta",
    "emoji": "🥫",
    "minutes": 20,
+   "cuisine": "western",
+   "courses": [
+    "main"
+   ],
    "ingredients": [
     {
      "key": "tuna_can",
@@ -748,6 +794,10 @@
    "en": "Garlic prawn noodles",
    "emoji": "🍤",
    "minutes": 20,
+   "cuisine": "chinese",
+   "courses": [
+    "main"
+   ],
    "ingredients": [
     {
      "key": "prawns",
@@ -798,6 +848,10 @@
    "en": "Beef & broccoli stir-fry",
    "emoji": "🥦",
    "minutes": 20,
+   "cuisine": "chinese",
+   "courses": [
+    "side"
+   ],
    "ingredients": [
     {
      "key": "beef_strips",
@@ -850,6 +904,10 @@
    "en": "Chicken & broccoli fried rice",
    "emoji": "🍚",
    "minutes": 25,
+   "cuisine": "chinese",
+   "courses": [
+    "main"
+   ],
    "ingredients": [
     {
      "key": "chicken_breast",
@@ -908,6 +966,10 @@
    "en": "Bacon & mushroom pasta",
    "emoji": "🥓",
    "minutes": 25,
+   "cuisine": "western",
+   "courses": [
+    "main"
+   ],
    "ingredients": [
     {
      "key": "bacon",
@@ -969,6 +1031,10 @@
    "en": "Salmon, sweet potato & broccoli traybake",
    "emoji": "🐟",
    "minutes": 35,
+   "cuisine": "western",
+   "courses": [
+    "main"
+   ],
    "ingredients": [
     {
      "key": "salmon",
@@ -1020,6 +1086,10 @@
    "en": "Chicken noodle soup",
    "emoji": "🍜",
    "minutes": 25,
+   "cuisine": "chinese",
+   "courses": [
+    "main"
+   ],
    "ingredients": [
     {
      "key": "chicken_breast",
@@ -1076,6 +1146,10 @@
    "en": "Chickpea & spinach curry",
    "emoji": "🍛",
    "minutes": 25,
+   "cuisine": "indian",
+   "courses": [
+    "side"
+   ],
    "ingredients": [
     {
      "key": "chickpeas_can",
@@ -1140,6 +1214,10 @@
    "en": "Yoghurt overnight oats",
    "emoji": "🥣",
    "minutes": 5,
+   "cuisine": "western",
+   "courses": [
+    "main"
+   ],
    "ingredients": [
     {
      "key": "oats",
@@ -1192,6 +1270,10 @@
    "en": "Beef bolognese",
    "emoji": "🍝",
    "minutes": 35,
+   "cuisine": "western",
+   "courses": [
+    "main"
+   ],
    "ingredients": [
     {
      "key": "beef_mince",
@@ -1250,6 +1332,10 @@
    "en": "Lentil & vegetable soup",
    "emoji": "🍲",
    "minutes": 30,
+   "cuisine": "western",
+   "courses": [
+    "side"
+   ],
    "ingredients": [
     {
      "key": "lentils_can",
@@ -1312,6 +1398,10 @@
    "en": "Chicken thigh & potato traybake",
    "emoji": "🍗",
    "minutes": 45,
+   "cuisine": "western",
+   "courses": [
+    "main"
+   ],
    "ingredients": [
     {
      "key": "chicken_thigh",
@@ -1368,6 +1458,10 @@
    "en": "Beef mince & tofu braise",
    "emoji": "🥘",
    "minutes": 20,
+   "cuisine": "chinese",
+   "courses": [
+    "side"
+   ],
    "ingredients": [
     {
      "key": "tofu",
@@ -1419,6 +1513,10 @@
    "en": "Pork mince with green beans",
    "emoji": "🫘",
    "minutes": 20,
+   "cuisine": "chinese",
+   "courses": [
+    "side"
+   ],
    "ingredients": [
     {
      "key": "pork_mince",
@@ -1469,6 +1567,10 @@
    "en": "Cumin lamb with capsicum",
    "emoji": "🐑",
    "minutes": 20,
+   "cuisine": "chinese",
+   "courses": [
+    "side"
+   ],
    "ingredients": [
     {
      "key": "lamb_strips",
@@ -1521,6 +1623,10 @@
    "en": "Tomato & egg on rice",
    "emoji": "🍅",
    "minutes": 15,
+   "cuisine": "chinese",
+   "courses": [
+    "main"
+   ],
    "ingredients": [
     {
      "key": "eggs",

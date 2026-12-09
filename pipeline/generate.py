@@ -146,7 +146,8 @@ def build_recipe(tpl, chosen, ingredients):
     savings_pct = max(0.0, (usual - cost) / usual * 100) if usual else 0.0
     recipe = {
         "id": tpl["id"], "zh": tpl["zh"], "en": tpl["en"], "emoji": tpl.get("emoji", "🍽️"),
-        "minutes": tpl["minutes"], "ingredients": lines, "pantry": tpl.get("pantry", []),
+        "minutes": tpl["minutes"], "cuisine": tpl["cuisine"], "courses": list(tpl["courses"]),
+        "ingredients": lines, "pantry": tpl.get("pantry", []),
         "steps": tpl["steps"],
         "proteinPerServing": round(protein, 1), "kcalPerServing": round(kcal),
         "costPerServing": round(cost, 2), "usualCostPerServing": round(usual, 2),
@@ -161,6 +162,17 @@ def build_recipe(tpl, chosen, ingredients):
     recipe["score"] = round(savings_pct + 8 * recipe["mainRealDealCount"]
                             + protein / max(kcal, 1) * 100, 2)
     return recipe, None
+
+
+def check_tags(library, tags) -> None:
+    """Every recipe needs one known cuisine and at least one known course."""
+    cuisines = {c["id"] for c in tags["cuisines"]}
+    courses = {c["id"] for c in tags["courses"]}
+    for tpl in library:
+        if tpl.get("cuisine") not in cuisines:
+            raise ValueError(f"{tpl['id']}: unknown cuisine {tpl.get('cuisine')!r}")
+        if not tpl.get("courses") or any(c not in courses for c in tpl["courses"]):
+            raise ValueError(f"{tpl['id']}: courses must be a non-empty list from tags.json")
 
 
 def deal_level(lines, real) -> int:
@@ -186,6 +198,8 @@ def update_history(history: dict, chosen: dict, today: str) -> dict:
 def generate(products_path: Path, history_path: Path, store: str):
     ingredients = load_json(PIPE / "ingredients.json")
     library = load_json(PIPE / "recipes_library.json")["recipes"]
+    tags = load_json(PIPE / "tags.json")
+    check_tags(library, tags)
     products, info = load_products(products_path)
     history = load_json(history_path)["history"] if history_path.exists() else {}
 
@@ -204,6 +218,7 @@ def generate(products_path: Path, history_path: Path, store: str):
         "store": store or info["store"] or "Coles", "isSample": info["is_sample"],
         "rejectedRows": len(info["rejected"]),
         "products": {p["id"]: p for p in chosen.values()},
+        "tags": {"cuisines": tags["cuisines"], "courses": tags["courses"]},
         "recipes": recipes, "skipped": skipped,
     }
     return feed, history, chosen

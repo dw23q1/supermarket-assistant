@@ -98,3 +98,13 @@ def test_normalise_handles_snake_case_dollars_and_bad_rows():
     assert q["wasPrice"] is None and q["isOnSpecial"] is False
     assert sources.normalise({"name": "No price"})[0] is None
     assert sources.normalise({"price": "2"})[0] is None
+
+
+def test_check_tags_rejects_unknown_or_missing_tags():
+    import pytest
+    tags = {"cuisines": [{"id": "chinese", "zh": "中餐"}], "courses": [{"id": "main", "zh": "主食"}]}
+    g.check_tags([{"id": "ok", "cuisine": "chinese", "courses": ["main"]}], tags)
+    with pytest.raises(ValueError):
+        g.check_tags([{"id": "x", "cuisine": "klingon", "courses": ["main"]}], tags)
+    with pytest.raises(ValueError):
+        g.check_tags([{"id": "x", "cuisine": "chinese", "courses": []}], tags)
