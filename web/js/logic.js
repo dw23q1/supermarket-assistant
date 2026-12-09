@@ -1,26 +1,27 @@
 // Pure functions shared by the app and the tests. No DOM access here.
 
-// "不限" was removed: every dish shown has at least one real deal.
-export const STRICTNESS = [
-  { level: 1, label: "有特价", hint: "至少一样食材真打折" },
-  { level: 2, label: "主料特价", hint: "主料全部真打折" },
-  { level: 3, label: "全特价", hint: "每样食材都真打折" },
+// Deals no longer hide dishes; they only decide the order.
+// first: dishes that save the most come first. off: ignore specials, rank by protein per calorie.
+export const DEAL_MODES = [
+  { id: "first", label: "特价优先", hint: "省得多的排前面" },
+  { id: "off", label: "无特价", hint: "不看特价，按健康程度排" },
 ];
 
 export const ALL = "all";
 export const DEFAULT_FILTERS = {
-  servings: 2, proteinFirst: false, halal: false, strictness: 1, cuisine: ALL, course: ALL,
+  servings: 2, proteinFirst: false, halal: false, deals: "first", cuisine: ALL, course: ALL,
 };
 
 const LIKE_BOOST = 25;
 const FAV_BOOST = 15;
 const STAR_WEIGHT = 4; // (stars - 3) * weight, so 5 stars = +8, 1 star = -8
 
-/** Saved filters from older versions: drop the protein tiers and the "不限" deal level. */
+/** Saved filters from older versions: drop the protein tiers and the old deal levels (strictness 0-3 all become 特价优先). */
 export function normalizeFilters(saved = {}) {
   const f = { ...DEFAULT_FILTERS, ...saved };
   delete f.minProtein;
-  if (!STRICTNESS.some((s) => s.level === f.strictness)) f.strictness = DEFAULT_FILTERS.strictness;
+  delete f.strictness;
+  if (!DEAL_MODES.some((m) => m.id === f.deals)) f.deals = DEFAULT_FILTERS.deals;
   f.proteinFirst = Boolean(f.proteinFirst);
   return f;
 }
@@ -32,7 +33,6 @@ export function filterRecipes(recipes, filters, prefs = {}) {
     const p = prefs[r.id];
     if (p && p.like === false) return false;
     if (f.halal && !r.halal) return false;
-    if (r.dealLevel < f.strictness) return false;
     if (f.cuisine !== ALL && r.cuisine !== f.cuisine) return false;
     if (f.course !== ALL && !(r.courses || []).includes(f.course)) return false;
     return true;
@@ -50,10 +50,15 @@ export function tagName(tags, kind, id) {
   return (tags?.[kind] || []).find((t) => t.id === id)?.zh ?? id;
 }
 
-/** Personal score on top of the shared daily score. */
-export function personalScore(recipe, prefs = {}) {
+/** Protein per 100 kcal: the health part of the daily score, without any deal bonus. */
+export function healthScore(recipe) {
+  return recipe.proteinPerServing / Math.max(recipe.kcalPerServing, 1) * 100;
+}
+
+/** Personal score on top of the shared daily score (or the health score when deals are off). */
+export function personalScore(recipe, prefs = {}, { deals = "first" } = {}) {
   const p = prefs[recipe.id] || {};
-  let s = recipe.score;
+  let s = deals === "off" ? healthScore(recipe) : recipe.score;
   if (p.like === true) s += LIKE_BOOST;
   if (p.fav) s += FAV_BOOST;
   if (p.stars) s += (p.stars - 3) * STAR_WEIGHT;
@@ -61,10 +66,10 @@ export function personalScore(recipe, prefs = {}) {
 }
 
 /** Personal ranking; with proteinFirst, protein per serving decides and the personal score breaks ties. */
-export function rankRecipes(recipes, prefs = {}, { proteinFirst = false } = {}) {
+export function rankRecipes(recipes, prefs = {}, { proteinFirst = false, deals = "first" } = {}) {
   return [...recipes].sort((a, b) =>
     (proteinFirst ? b.proteinPerServing - a.proteinPerServing : 0)
-    || personalScore(b, prefs) - personalScore(a, prefs));
+    || personalScore(b, prefs, { deals }) - personalScore(a, prefs, { deals }));
 }
 
 /** Grams needed of each product for a list of {recipeId, servings}. */

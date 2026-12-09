@@ -1,31 +1,45 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { filterRecipes, rankRecipes, normalizeFilters, availableCuisines, tagName, STRICTNESS, shoppingList, recipeCost, encodeShare, decodeShare, mergeShortlist, completeCooking } from "../web/js/logic.js";
+import { filterRecipes, rankRecipes, normalizeFilters, availableCuisines, tagName, DEAL_MODES, healthScore, shoppingList, recipeCost, encodeShare, decodeShare, mergeShortlist, completeCooking } from "../web/js/logic.js";
 
 const feed = JSON.parse(readFileSync(new URL("../web/data/today.json", import.meta.url)));
 
-test("filters: halal, strictness", () => {
-  const f = { servings: 2, halal: true, strictness: 2 };
-  const out = filterRecipes(feed.recipes, f);
+test("halal filter", () => {
+  const out = filterRecipes(feed.recipes, { servings: 2, halal: true });
   assert.ok(out.length > 0);
-  for (const r of out) {
-    assert.ok(r.halal);
-    assert.ok(r.dealLevel >= 2);
-  }
+  assert.ok(out.every((r) => r.halal));
 });
 
-test("去掉不限: saved strictness 0 becomes 有特价 (1); old protein tiers are dropped", () => {
-  assert.ok(!STRICTNESS.some((s) => s.level === 0 || s.label === "不限"));
-  const f = normalizeFilters({ servings: 3, minProtein: 30, strictness: 0 });
-  assert.equal(f.strictness, 1);
-  assert.equal(f.servings, 3);
-  assert.equal(f.proteinFirst, false);
-  assert.ok(!("minProtein" in f));
+test("特价只排序不筛选: both modes show every dish, including ones with no real deal", () => {
+  assert.deepEqual(DEAL_MODES.map((m) => m.label), ["特价优先", "无特价"]);
+  assert.ok(feed.recipes.some((r) => r.dealLevel === 0), "fixture needs a dish with no deal");
+  for (const deals of ["first", "off"]) assert.equal(filterRecipes(feed.recipes, { deals }).length, feed.recipes.length);
+});
+
+test("特价优先 ranks by the daily (savings) score; 无特价 ranks by protein per calorie", () => {
+  const first = rankRecipes(feed.recipes, {}, { deals: "first" });
+  for (let i = 1; i < first.length; i++) assert.ok(first[i - 1].score >= first[i].score);
+  const off = rankRecipes(feed.recipes, {}, { deals: "off" });
+  for (let i = 1; i < off.length; i++) assert.ok(healthScore(off[i - 1]) >= healthScore(off[i]));
+  assert.notDeepEqual(first.map((r) => r.id), off.map((r) => r.id));
+});
+
+test("old saved filters: strictness 0-3 become 特价优先; old protein tiers are dropped", () => {
+  for (const strictness of [0, 1, 2, 3]) {
+    const f = normalizeFilters({ servings: 3, minProtein: 30, strictness });
+    assert.equal(f.deals, "first");
+    assert.ok(!("strictness" in f));
+    assert.ok(!("minProtein" in f));
+    assert.equal(f.servings, 3);
+    assert.equal(f.proteinFirst, false);
+  }
+  assert.equal(normalizeFilters({ deals: "off" }).deals, "off");
+  assert.equal(normalizeFilters({ deals: "nonsense" }).deals, "first");
 });
 
 test("蛋白质优先 on: highest protein first, same dishes as when off", () => {
-  const f = { servings: 2, strictness: 1 };
+  const f = { servings: 2 };
   const shown = filterRecipes(feed.recipes, f);
   const off = rankRecipes(shown, {});
   const on = rankRecipes(shown, {}, { proteinFirst: true });
@@ -36,11 +50,11 @@ test("蛋白质优先 on: highest protein first, same dishes as when off", () =>
 });
 
 test("cuisine and course filters", () => {
-  const chinese = filterRecipes(feed.recipes, { strictness: 1, cuisine: "chinese" });
+  const chinese = filterRecipes(feed.recipes, { cuisine: "chinese" });
   assert.ok(chinese.length > 0);
   assert.ok(chinese.every((r) => r.cuisine === "chinese"));
-  assert.equal(chinese.length, feed.recipes.filter((r) => r.cuisine === "chinese" && r.dealLevel >= 1).length);
-  const sides = filterRecipes(feed.recipes, { strictness: 1, course: "side" });
+  assert.equal(chinese.length, feed.recipes.filter((r) => r.cuisine === "chinese").length);
+  const sides = filterRecipes(feed.recipes, { course: "side" });
   assert.ok(sides.length > 0);
   assert.ok(sides.every((r) => r.courses.includes("side")));
 });
@@ -59,7 +73,8 @@ test("every recipe has a known cuisine and at least one known course", () => {
 test("cuisine bar hides cuisines with no dish today", () => {
   const shown = availableCuisines(feed.recipes, feed.tags).map((c) => c.id);
   assert.ok(shown.includes("chinese"));
-  assert.ok(!shown.includes("korean"), "no Korean recipe in today's feed yet");
+  const noKorean = availableCuisines(feed.recipes.filter((r) => r.cuisine !== "korean"), feed.tags).map((c) => c.id);
+  assert.ok(shown.includes("korean") && !noKorean.includes("korean"), "a cuisine with no dish today gets no chip");
   const order = feed.tags.cuisines.map((c) => c.id);
   assert.deepEqual(shown, order.filter((id) => shown.includes(id)), "keeps tags.json order");
 });
@@ -67,7 +82,7 @@ test("cuisine bar hides cuisines with no dish today", () => {
 test("dislike hides a recipe, like moves it up", () => {
   const last = feed.recipes.at(-1);
   const first = feed.recipes[0];
-  const base = { servings: 2, halal: false, strictness: 1 };
+  const base = { servings: 2, halal: false };
   assert.ok(!filterRecipes(feed.recipes, base, { [first.id]: { like: false } }).some((r) => r.id === first.id));
   const ranked = rankRecipes(feed.recipes, { [last.id]: { like: true, fav: true, stars: 5 } });
   assert.ok(ranked.findIndex((r) => r.id === last.id) < feed.recipes.length - 1);
