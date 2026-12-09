@@ -1,6 +1,6 @@
 import {
   STRICTNESS, ALL, normalizeFilters, availableCuisines, tagName, filterRecipes, rankRecipes, shoppingList, recipeCost, marginalCost,
-  encodeShare, decodeShare, mergeShortlist, completeCooking, round2, cookingTime,
+  encodeShare, decodeShare, mergeShortlist, completeCooking, round2, cookingTime, usedCost,
 } from "./logic.js";
 
 // ------------------------------------------------------------ state
@@ -84,8 +84,10 @@ function card(r) {
   const save = round2((r.usualCostPerServing - r.costPerServing) * n);
   const kind = [tagName(state.feed.tags, "cuisines", r.cuisine),
     ...(r.courses || []).map((c) => tagName(state.feed.tags, "courses", c))];
-  const delta = state.shortlist.length && !added
-    ? `<span class="delta">加入后清单 +${money(marginalCost(state.shortlist, r.id, n, state.feed))}（已扣除共用食材）</span>` : "";
+  const delta = added ? ""
+    : state.shortlist.length
+      ? `<span class="delta">加入后，整包买齐的总价 +${money(marginalCost(state.shortlist, r.id, n, state.feed))}（已扣除共用食材）</span>`
+      : `<span class="delta">按用量算；整包买齐要 ${money(recipeCost(r, n, state.feed).basket)}，剩下的食材还能再做</span>`;
   return `<article class="card">
     <button class="photo" data-open="${r.id}" aria-label="看 ${esc(r.zh)} 的做法">
       <span aria-hidden="true">${r.emoji}</span>${r.image ? `<img src="${esc(r.image)}" alt="" loading="lazy" onerror="this.remove()">` : ""}
@@ -96,7 +98,7 @@ function card(r) {
     <div class="card-body"><div>
       <h3>${esc(r.zh)}</h3>
       <p class="meta">${kind.map(esc).join(" · ")} · ${r.minutes} 分钟${r.minutes > r.activeMinutes ? `（动手 ${r.activeMinutes}）` : ""}${r.halal ? " · 清真友好" : ""}</p>
-      <p class="price"><span class="now num">${money(r.costPerServing)}</span><span class="unit">/份</span>${r.usualCostPerServing > r.costPerServing + 0.01 ? `<s>${money(r.usualCostPerServing)}</s>` : ""}${delta}</p>
+      <p class="price"><span class="now num">${money(r.costPerServing)}</span><span class="unit">/份（用量）</span>${r.usualCostPerServing > r.costPerServing + 0.01 ? `<s>${money(r.usualCostPerServing)}</s>` : ""}${delta}</p>
     </div>
     <button class="add ${added ? "on" : ""}" data-add="${r.id}" aria-pressed="${added}" aria-label="${added ? "移出清单" : "加入清单"}：${esc(r.zh)}">${added ? ICON.check : ICON.plus}</button></div>
   </article>`;
@@ -129,8 +131,8 @@ function menuBar() {
   const l = shoppingList(entries, state.feed);
   const servings = entries.reduce((s, e) => s + e.servings, 0);
   return `<button class="menubar" data-tab="shortlist">
-    <span><b>${entries.length} 道菜 · ${servings} 份 · 约 ${cookingTime(entries, state.feed).total} 分钟</b><br><small>${l.saving > 0.01 ? `比平时省 ${money(l.saving)} · ` : ""}看采购清单</small></span>
-    <span class="mtotal num">${money(l.total)}</span></button>`;
+    <span><b>${entries.length} 道菜 · ${servings} 份 · 约 ${cookingTime(entries, state.feed).total} 分钟</b><br><small>这顿用掉 ${money(usedCost(entries, state.feed))} · 整包买齐${l.saving > 0.01 ? `，比平时省 ${money(l.saving)}` : ""}</small></span>
+    <span class="mtotal"><span class="num">${money(l.total)}</span><small>整包买齐</small></span></button>`;
 }
 
 function renderFavs() {
@@ -152,7 +154,7 @@ function renderShortlist() {
   const left = list.items.filter((i) => !state.checked[i.productId]).length;
   el.innerHTML = `<div class="page-head"><h1>清单</h1><p>${esc(state.feed.store)}</p></div><div class="list" style="gap:14px">
     <div class="shop-sum">
-      <div class="label">整个菜单合计，按整包计价</div>
+      <div class="label">整包买齐的总价（这顿实际用掉 ${money(usedCost(entries, state.feed))}，剩下的食材留着下次用）</div>
       <div><span class="total num">${money(list.total)}</span> ${list.saving > 0.01 ? `<span class="saved">比平时省 ${money(list.saving)}</span>` : ""}</div>
       <div class="label">还剩 ${left} 样没拿</div>
       ${timeLine(entries)}
