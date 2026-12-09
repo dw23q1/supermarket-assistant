@@ -131,3 +131,20 @@ test("marginal cost: adding a recipe raises the menu total by exactly that amoun
   assert.ok(Math.abs(after - before - m) < 0.01);
   assert.ok(m <= recipeCost(b, 2, feed).basket + 1e-9, "shared packs never make it dearer");
 });
+
+test("cooking time: hands-on adds up, waiting overlaps", async () => {
+  const { cookingTime } = await import("../web/js/logic.js");
+  const fake = { recipes: [
+    { id: "stew", minutes: 35, activeMinutes: 15 },   // 20 min simmering
+    { id: "pasta", minutes: 20, activeMinutes: 10 },
+    { id: "stir1", minutes: 20, activeMinutes: 15 },
+    { id: "stir2", minutes: 20, activeMinutes: 15 },
+  ] };
+  const t = (...ids) => cookingTime(ids.map((recipeId) => ({ recipeId, servings: 2 })), fake);
+  assert.deepEqual(t(), { total: 0, separately: 0, saved: 0 });
+  assert.equal(t("stew").total, 35, "one dish = its own time");
+  assert.deepEqual(t("stew", "pasta"), { total: 35, separately: 55, saved: 20 }, "pasta fits in the simmering time");
+  assert.deepEqual(t("stir1", "stir2"), { total: 30, separately: 40, saved: 10 }, "two stir-fries: hands-on time adds up");
+  assert.equal(t("stew", "stew").total, 35, "same dish twice counts once");
+  for (const r of feed.recipes) assert.ok(r.activeMinutes > 0 && r.activeMinutes <= r.minutes, r.id);
+});

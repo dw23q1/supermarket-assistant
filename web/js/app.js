@@ -1,6 +1,6 @@
 import {
   STRICTNESS, ALL, normalizeFilters, availableCuisines, tagName, filterRecipes, rankRecipes, shoppingList, recipeCost, marginalCost,
-  encodeShare, decodeShare, mergeShortlist, completeCooking, round2,
+  encodeShare, decodeShare, mergeShortlist, completeCooking, round2, cookingTime,
 } from "./logic.js";
 
 // ------------------------------------------------------------ state
@@ -95,7 +95,7 @@ function card(r) {
     </button>
     <div class="card-body"><div>
       <h3>${esc(r.zh)}</h3>
-      <p class="meta">${kind.map(esc).join(" · ")} · ${r.minutes} 分钟${r.halal ? " · 清真友好" : ""}</p>
+      <p class="meta">${kind.map(esc).join(" · ")} · ${r.minutes} 分钟${r.minutes > r.activeMinutes ? `（动手 ${r.activeMinutes}）` : ""}${r.halal ? " · 清真友好" : ""}</p>
       <p class="price"><span class="now num">${money(r.costPerServing)}</span><span class="unit">/份</span>${r.usualCostPerServing > r.costPerServing + 0.01 ? `<s>${money(r.usualCostPerServing)}</s>` : ""}${delta}</p>
     </div>
     <button class="add ${added ? "on" : ""}" data-add="${r.id}" aria-pressed="${added}" aria-label="${added ? "移出清单" : "加入清单"}：${esc(r.zh)}">${added ? ICON.check : ICON.plus}</button></div>
@@ -129,7 +129,7 @@ function menuBar() {
   const l = shoppingList(entries, state.feed);
   const servings = entries.reduce((s, e) => s + e.servings, 0);
   return `<button class="menubar" data-tab="shortlist">
-    <span><b>${entries.length} 道菜 · ${servings} 份</b><br><small>${l.saving > 0.01 ? `比平时省 ${money(l.saving)} · ` : ""}看采购清单</small></span>
+    <span><b>${entries.length} 道菜 · ${servings} 份 · 约 ${cookingTime(entries, state.feed).total} 分钟</b><br><small>${l.saving > 0.01 ? `比平时省 ${money(l.saving)} · ` : ""}看采购清单</small></span>
     <span class="mtotal num">${money(l.total)}</span></button>`;
 }
 
@@ -155,6 +155,7 @@ function renderShortlist() {
       <div class="label">整个菜单合计，按整包计价</div>
       <div><span class="total num">${money(list.total)}</span> ${list.saving > 0.01 ? `<span class="saved">比平时省 ${money(list.saving)}</span>` : ""}</div>
       <div class="label">还剩 ${left} 样没拿</div>
+      ${timeLine(entries)}
       <div class="actions" style="margin-top:8px"><button class="btn primary" data-share>分享给 TA</button><button class="btn" data-clear>清空</button></div>
     </div>
     <div class="section-title">菜单</div>
@@ -174,6 +175,12 @@ function renderShortlist() {
       </label>`; }).join("")}
     <p class="note">价格来自每周三更新的 Coles 线上价格，店内实际价格可能略有不同。整包价 = 需要的量向上取整到整包。</p>
   </div>`;
+}
+
+function timeLine(entries) {
+  const t = cookingTime(entries, state.feed);
+  return `<div class="time"><b>预计做饭 ${t.total} 分钟</b>${t.saved > 0
+    ? `<span>一起做比一道一道做（${t.separately} 分钟）省 ${t.saved} 分钟：炖、煮、烤的时候可以准备下一道</span>` : ""}</div>`;
 }
 
 function dealText(p) {

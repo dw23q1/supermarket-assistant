@@ -146,7 +146,7 @@ def build_recipe(tpl, chosen, ingredients):
     savings_pct = max(0.0, (usual - cost) / usual * 100) if usual else 0.0
     recipe = {
         "id": tpl["id"], "zh": tpl["zh"], "en": tpl["en"], "emoji": tpl.get("emoji", "🍽️"),
-        "minutes": tpl["minutes"], "image": recipe_image(tpl["id"]), "cuisine": tpl["cuisine"], "courses": list(tpl["courses"]),
+        "minutes": tpl["minutes"], "activeMinutes": tpl["activeMinutes"], "image": recipe_image(tpl["id"]), "cuisine": tpl["cuisine"], "courses": list(tpl["courses"]),
         "ingredients": lines, "pantry": tpl.get("pantry", []),
         "steps": tpl["steps"],
         "proteinPerServing": round(protein, 1), "kcalPerServing": round(kcal),
@@ -184,6 +184,8 @@ def check_tags(library, tags) -> None:
             raise ValueError(f"{tpl['id']}: unknown cuisine {tpl.get('cuisine')!r}")
         if not tpl.get("courses") or any(c not in courses for c in tpl["courses"]):
             raise ValueError(f"{tpl['id']}: courses must be a non-empty list from tags.json")
+        if not 0 < tpl.get("activeMinutes", 0) <= tpl["minutes"]:
+            raise ValueError(f"{tpl['id']}: activeMinutes must be between 1 and minutes")
 
 
 def deal_level(lines, real) -> int:

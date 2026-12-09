@@ -103,7 +103,9 @@ def test_normalise_handles_snake_case_dollars_and_bad_rows():
 def test_check_tags_rejects_unknown_or_missing_tags():
     import pytest
     tags = {"cuisines": [{"id": "chinese", "zh": "中餐"}], "courses": [{"id": "main", "zh": "主食"}]}
-    g.check_tags([{"id": "ok", "cuisine": "chinese", "courses": ["main"]}], tags)
+    g.check_tags([{"id": "ok", "cuisine": "chinese", "courses": ["main"], "minutes": 20, "activeMinutes": 10}], tags)
+    with pytest.raises(ValueError):
+        g.check_tags([{"id": "x", "cuisine": "chinese", "courses": ["main"], "minutes": 20, "activeMinutes": 30}], tags)
     with pytest.raises(ValueError):
         g.check_tags([{"id": "x", "cuisine": "klingon", "courses": ["main"]}], tags)
     with pytest.raises(ValueError):
