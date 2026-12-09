@@ -114,11 +114,13 @@ def test_check_tags_rejects_unknown_or_missing_tags():
 
 def test_recipe_image_is_relative_path_when_file_exists(tmp_path, monkeypatch):
     monkeypatch.setattr(g, "IMAGE_DIR", tmp_path)
-    assert g.recipe_image("tuna-pasta") is None
+    stock = {"base": "https://img/", "params": "?w=1", "images": {"tuna-pasta": {"photo": "p1", "page": "https://page"}}}
+    assert g.recipe_image("tuna-pasta") == (None, None)
+    assert g.recipe_image("tuna-pasta", stock) == ("https://img/p1?w=1", "https://page"), "stock photo as fallback"
     (tmp_path / "tuna-pasta.jpg").write_bytes(b"x")
-    assert g.recipe_image("tuna-pasta") == "images/tuna-pasta.jpg"
+    assert g.recipe_image("tuna-pasta", stock) == ("images/tuna-pasta.jpg", None), "own image wins"
     (tmp_path / "tuna-pasta.webp").write_bytes(b"x")
-    assert g.recipe_image("tuna-pasta") == "images/tuna-pasta.webp", "webp preferred"
+    assert g.recipe_image("tuna-pasta")[0] == "images/tuna-pasta.webp", "webp preferred"
 
 
 def test_every_recipe_has_an_image_prompt_and_request_is_landscape_webp():

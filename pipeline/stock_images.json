@@ -1,0 +1,22 @@
+{
+ "_note": "Free stock photos (Unsplash License: free for commercial use, no permission needed) used until we have our own images. Chosen from search results by title; check each one in the preview. A file in web/images/<id>.* overrides these.",
+ "base": "https://images.unsplash.com/",
+ "params": "?w=900&h=600&fit=crop&q=70&auto=format",
+ "images": {
+  "chicken-broccoli-rice": {"photo": "photo-1512058564366-18510be2db19", "page": "https://unsplash.com/photos/bowl-of-fried-rice-oT7_v-I0hHg"},
+  "beef-bolognese": {"photo": "photo-1761545832779-bc0b4290fc5e", "page": "https://unsplash.com/photos/spaghetti-bolognese-served-on-a-teal-plate-with-garnishes-rQCBC9EgoDE"},
+  "salmon-traybake": {"photo": "photo-1519708227418-c8fd9a32b7a2", "page": "https://unsplash.com/photos/grilled-fish-cooked-vegetables-and-fork-on-plate-bpPTlXWTOvg"},
+  "chickpea-spinach-curry": {"photo": "photo-1654199903998-e49181b41a95", "page": "https://unsplash.com/photos/a-bowl-of-food-with-broccoli-and-chickpeas-IA0iyiBPfDM"},
+  "tomato-egg-rice": {"photo": "photo-1629180052394-bedb0e4445fd", "page": "https://unsplash.com/photos/cooked-food-on-white-ceramic-plate-6QE9lltiDvc"},
+  "cumin-lamb": {"photo": "photo-1707056503922-91c9ebaf0774", "page": "https://unsplash.com/photos/a-pan-filled-with-meat-and-vegetables-next-to-garlic-nLdvS9zn4x4"},
+  "beef-tofu": {"photo": "photo-1788603930622-636954e00065", "page": "https://unsplash.com/photos/mapo-tofu-with-green-onions-zEY4cH_QADs"},
+  "tuna-pasta": {"photo": "photo-1606325625602-2efd3bc49abd", "page": "https://unsplash.com/photos/pasta-dish-on-white-ceramic-bowl-dHS6ftEzzJA"},
+  "garlic-prawn-noodles": {"photo": "photo-1563379926898-05f4575a45d8", "page": "https://unsplash.com/photos/cooked-noodles-with-shrimps-r01ZopTiEV8"},
+  "chicken-potato-traybake": {"photo": "photo-1615557960916-5f4791effe9d", "page": "https://unsplash.com/photos/grilled-meat-on-black-round-plate-YMkX5NjURhk"},
+  "lentil-soup": {"photo": "photo-1605909388460-74ec8b204127", "page": "https://unsplash.com/photos/soup-in-white-ceramic-bowl-KGw62KtHzxA"},
+  "bacon-mushroom-pasta": {"photo": "photo-1608219992759-8d74ed8d76eb", "page": "https://unsplash.com/photos/pasta-dish-on-white-ceramic-bowl-wTBGTwHlf0c"},
+  "beef-broccoli": {"photo": "photo-1783375175952-705a0600e05c", "page": "https://unsplash.com/photos/a-bowl-of-beef-and-broccoli-with-white-rice-BA2UZ6w8JfY"},
+  "overnight-oats": {"photo": "photo-1490371475955-4cb3bfc72f71", "page": "https://unsplash.com/photos/granola-and-yoghurt-filled-mason-jar-LzrMzmVWhJw"},
+  "chicken-noodle-soup": {"photo": "photo-1555126634-323283e090fa", "page": "https://unsplash.com/photos/noddle-dish-on-white-ceramic-bowl-H5Hj8QV2Tx4"}
+ }
+}

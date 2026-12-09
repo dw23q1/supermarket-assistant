@@ -2,7 +2,10 @@
 
 画风（Daniel 2026-12-10 定）：写实照片感，45° 角，米色纯色背景 #FFF1D6，白色碗盘，自然光，和番茄红界面搭配。
 
-## 自动生成（推荐）
+## 现在用的：免费图库（Daniel 2026-12-10 定，先不花钱）
+`pipeline/stock_images.json` 里给 15 道菜各配了一张 Unsplash 的免费图（Unsplash License：可免费商用，不用申请，不强制署名；详情页仍写「图片来自 Unsplash」并链接原图）。肉末四季豆暂时没找到合适的，用图标。图片是按标题挑的，要在预览里逐张核对，不对的换掉 `photo` 和 `page` 两个值即可。图库图画风不可能完全统一；以后有收入了再用下面的方法统一生成，生成的图会自动替换图库图。
+
+## 自动生成（以后用）
 描述词在 `pipeline/image_prompts.json`：一段固定的风格前缀 + 每道菜一句。`scripts/generate_images.py` 调用 OpenAI 图片接口，一次生成所有还没有图的菜，存成 `web/images/<菜的 id>.webp`，`pipeline/generate.py` 会自动接上。
 
 第一次设置（只做一次）：

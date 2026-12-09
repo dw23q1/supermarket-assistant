@@ -15,9 +15,10 @@ feed = json.loads((WEB / "data" / "today.json").read_text(encoding="utf-8"))
 
 logic = re.sub(r"^export ", "", logic, flags=re.M)
 app = re.sub(r"^import \{[^}]*\} from \"\./logic\.js\";\n", "", app, flags=re.S | re.M)
-# The single-file demo has no images folder; cards fall back to the dish emoji.
+# The single-file demo has no images folder; keep only remote stock photos.
 for r in feed["recipes"]:
-    r["image"] = None
+    if r.get("image") and not r["image"].startswith("https://"):
+        r["image"] = None
 feed_js = json.dumps(feed, ensure_ascii=False).replace("</", "<\\/")
 
 html = html.replace('<link rel="stylesheet" href="tokens.css" />\n', "")

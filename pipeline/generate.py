@@ -127,7 +127,7 @@ def usual_portion_cost(product: dict, grams: float) -> float:
     return usual * grams / 1000
 
 
-def build_recipe(tpl, chosen, ingredients):
+def build_recipe(tpl, chosen, ingredients, stock=None):
     lines = []
     for item in tpl["ingredients"]:
         prod = chosen.get(item["key"])
@@ -146,7 +146,7 @@ def build_recipe(tpl, chosen, ingredients):
     savings_pct = max(0.0, (usual - cost) / usual * 100) if usual else 0.0
     recipe = {
         "id": tpl["id"], "zh": tpl["zh"], "en": tpl["en"], "emoji": tpl.get("emoji", "🍽️"),
-        "minutes": tpl["minutes"], "activeMinutes": tpl["activeMinutes"], "image": recipe_image(tpl["id"]), "cuisine": tpl["cuisine"], "courses": list(tpl["courses"]),
+        "minutes": tpl["minutes"], "activeMinutes": tpl["activeMinutes"], "cuisine": tpl["cuisine"], "courses": list(tpl["courses"]),
         "ingredients": lines, "pantry": tpl.get("pantry", []),
         "steps": tpl["steps"],
         "proteinPerServing": round(protein, 1), "kcalPerServing": round(kcal),
@@ -158,6 +158,7 @@ def build_recipe(tpl, chosen, ingredients):
         "realDealCount": sum(1 for l in lines if real(l)),
         "mainRealDealCount": sum(1 for l in mains if real(l)),
     }
+    recipe["image"], recipe["imageCredit"] = recipe_image(tpl["id"], stock)
     # Same base ranking for every user: savings first, then protein density.
     recipe["score"] = round(savings_pct + 8 * recipe["mainRealDealCount"]
                             + protein / max(kcal, 1) * 100, 2)
@@ -167,12 +168,18 @@ def build_recipe(tpl, chosen, ingredients):
 IMAGE_DIR = ROOT / "web" / "images"
 
 
-def recipe_image(recipe_id: str):
-    """Relative path of the dish photo if one is in web/images/, else None (the app shows the emoji)."""
+STOCK = PIPE / "stock_images.json"
+
+
+def recipe_image(recipe_id: str, stock: dict | None = None):
+    """(image, credit page) for a dish: our own file in web/images/ first, then a free stock photo, else (None, None)."""
     for ext in ("webp", "jpg", "png"):
         if (IMAGE_DIR / f"{recipe_id}.{ext}").exists():
-            return f"images/{recipe_id}.{ext}"
-    return None
+            return f"images/{recipe_id}.{ext}", None
+    entry = (stock or {}).get("images", {}).get(recipe_id)
+    if entry:
+        return stock["base"] + entry["photo"] + stock["params"], entry["page"]
+    return None, None
 
 
 def check_tags(library, tags) -> None:
@@ -213,13 +220,14 @@ def generate(products_path: Path, history_path: Path, store: str):
     library = load_json(PIPE / "recipes_library.json")["recipes"]
     tags = load_json(PIPE / "tags.json")
     check_tags(library, tags)
+    stock = load_json(STOCK) if STOCK.exists() else None
     products, info = load_products(products_path)
     history = load_json(history_path)["history"] if history_path.exists() else {}
 
     chosen = build_products(products, ingredients, history)
     recipes, skipped = [], []
     for tpl in library:
-        r, missing = build_recipe(tpl, chosen, ingredients)
+        r, missing = build_recipe(tpl, chosen, ingredients, stock)
         if r:
             recipes.append(r)
         else:

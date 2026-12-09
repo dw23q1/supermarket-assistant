@@ -112,6 +112,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 @keyframes fade { from { opacity: 0; } }
 .detail-img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--o-radius-m); background: var(--photo-placeholder); margin-top: 48px; }
 .img-note { margin: 4px 0 10px; font-size: 11px; color: var(--text-faint); text-align: right; }
+.img-note a { color: inherit; }
 .panel h2 { margin: 0 0 4px; font-size: 22px; font-weight: 900; }
 .panel h4 { margin: 20px 0 8px; font-size: 15px; font-weight: 800; }
 .sub { color: var(--text-muted); font-size: 14px; }

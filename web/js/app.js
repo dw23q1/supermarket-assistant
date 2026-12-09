@@ -88,7 +88,7 @@ function card(r) {
     ? `<span class="delta">加入后清单 +${money(marginalCost(state.shortlist, r.id, n, state.feed))}（已扣除共用食材）</span>` : "";
   return `<article class="card">
     <button class="photo" data-open="${r.id}" aria-label="看 ${esc(r.zh)} 的做法">
-      ${r.image ? `<img src="${esc(r.image)}" alt="" loading="lazy">` : `<span aria-hidden="true">${r.emoji}</span>`}
+      <span aria-hidden="true">${r.emoji}</span>${r.image ? `<img src="${esc(r.image)}" alt="" loading="lazy" onerror="this.remove()">` : ""}
       ${save >= 0.5 ? `<span class="badge save">省 ${money(save)}</span>` : ""}
       <span class="badge protein">蛋白质 ${r.proteinPerServing}g</span>
       ${p.fav ? `<span class="badge mine">已收藏</span>` : p.like ? `<span class="badge mine">喜欢</span>` : ""}
@@ -199,7 +199,7 @@ function openDetail(id) {
   const added = inShortlist(id);
   showSheet(`<div class="panel">
     <button class="close" data-close aria-label="关闭">✕</button>
-    ${r.image ? `<img class="detail-img" src="${esc(r.image)}" alt="${esc(r.zh)}"><p class="img-note">图片为示意</p>` : ""}
+    ${r.image ? `<img class="detail-img" src="${esc(r.image)}" alt="${esc(r.zh)}"><p class="img-note">图片为示意${r.imageCredit ? ` · <a href="${esc(r.imageCredit)}" target="_blank" rel="noopener">图片来自 Unsplash</a>` : ""}</p>` : ""}
     <h2>${r.image ? "" : r.emoji + " "}${esc(r.zh)}</h2>
     <div class="stats"><span>蛋白质 <b>${r.proteinPerServing}g</b>/份</span><span><b>${r.kcalPerServing}</b> kcal/份</span><span>⏱ ${r.minutes} 分钟</span><span>${n} 人份 <b>${money(c.used)}</b></span></div>
     <h4>食材（${n} 人份）</h4>
