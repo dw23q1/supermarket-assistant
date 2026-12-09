@@ -1,0 +1,26 @@
+# Publishes main to https://dw23q1.github.io/supermarket-assistant/
+# Keeps the pr-preview/ folder so open PR previews survive.
+name: Deploy main
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency: deploy-main
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          folder: web
+          branch: gh-pages
+          clean-exclude: pr-preview
+          force: false
