@@ -172,6 +172,23 @@ export function completeCooking(shortlist, checked, recipeId, feed) {
   return { shortlist: rest, checked: keep };
 }
 
+/**
+ * Rough total time to cook several dishes in one session, for one cook.
+ * Hands-on time (chopping, stir-frying) can't overlap, so it adds up; waiting time
+ * (simmering, oven, boiling) runs while you work on the next dish. So the total is
+ * the larger of: all hands-on minutes in a row, or the longest single dish.
+ */
+export function cookingTime(entries, feed) {
+  const byId = Object.fromEntries(feed.recipes.map((r) => [r.id, r]));
+  const dishes = [...new Set(entries.map((e) => e.recipeId))].map((id) => byId[id]).filter(Boolean);
+  if (!dishes.length) return { total: 0, separately: 0, saved: 0 };
+  const active = dishes.reduce((s, r) => s + (r.activeMinutes ?? r.minutes), 0);
+  const longest = Math.max(...dishes.map((r) => r.minutes));
+  const separately = dishes.reduce((s, r) => s + r.minutes, 0);
+  const total = Math.max(active, longest);
+  return { total, separately, saved: separately - total };
+}
+
 export function round2(x) {
   return Math.round(x * 100) / 100;
 }
