@@ -1,0 +1,408 @@
+{
+ "_note": "Nutrition values are per 100 g (or 100 ml) as purchased, rounded estimates in the range published by the Australian Food Composition Database (AFCD, FSANZ). Replace with exact AFCD rows before launch. 'match' keywords map a Coles product name to this ingredient; 'exclude' rejects false matches.",
+ "chicken_breast": {
+  "zh": "鸡胸肉",
+  "protein": 23,
+  "kcal": 110,
+  "match": [
+   "chicken breast"
+  ],
+  "exclude": [
+   "crumbed",
+   "schnitzel",
+   "nugget",
+   "smoked",
+   "sliced"
+  ],
+  "meat": true
+ },
+ "chicken_thigh": {
+  "zh": "鸡腿肉",
+  "protein": 19,
+  "kcal": 150,
+  "match": [
+   "chicken thigh"
+  ],
+  "exclude": [
+   "crumbed",
+   "marinated"
+  ],
+  "meat": true
+ },
+ "beef_mince": {
+  "zh": "牛肉末",
+  "protein": 19,
+  "kcal": 210,
+  "match": [
+   "beef mince"
+  ],
+  "exclude": [],
+  "meat": true
+ },
+ "beef_strips": {
+  "zh": "牛肉条",
+  "protein": 21,
+  "kcal": 150,
+  "match": [
+   "beef stir fry",
+   "beef strips"
+  ],
+  "exclude": [
+   "marinated"
+  ],
+  "meat": true
+ },
+ "lamb_strips": {
+  "zh": "羊肉片",
+  "protein": 20,
+  "kcal": 180,
+  "match": [
+   "lamb stir fry",
+   "lamb strips",
+   "lamb leg steak"
+  ],
+  "exclude": [],
+  "meat": true
+ },
+ "pork_mince": {
+  "zh": "猪肉末",
+  "protein": 18,
+  "kcal": 220,
+  "match": [
+   "pork mince"
+  ],
+  "exclude": [],
+  "meat": true,
+  "pork": true
+ },
+ "bacon": {
+  "zh": "培根",
+  "protein": 16,
+  "kcal": 250,
+  "match": [
+   "bacon"
+  ],
+  "exclude": [],
+  "meat": true,
+  "pork": true
+ },
+ "salmon": {
+  "zh": "三文鱼柳",
+  "protein": 20,
+  "kcal": 200,
+  "match": [
+   "salmon portions",
+   "salmon fillet"
+  ],
+  "exclude": [
+   "smoked"
+  ],
+  "meat": false
+ },
+ "prawns": {
+  "zh": "生虾仁",
+  "protein": 18,
+  "kcal": 85,
+  "match": [
+   "raw prawn",
+   "prawn meat"
+  ],
+  "exclude": [
+   "cooked"
+  ],
+  "meat": false
+ },
+ "tuna_can": {
+  "zh": "金枪鱼罐头",
+  "protein": 25,
+  "kcal": 120,
+  "match": [
+   "tuna in springwater",
+   "tuna in spring water"
+  ],
+  "exclude": [],
+  "meat": false
+ },
+ "eggs": {
+  "zh": "鸡蛋",
+  "protein": 12.5,
+  "kcal": 140,
+  "match": [
+   "free range eggs",
+   "cage free eggs",
+   "eggs 12"
+  ],
+  "exclude": [],
+  "meat": false,
+  "each_g": 55
+ },
+ "tofu": {
+  "zh": "老豆腐",
+  "protein": 13,
+  "kcal": 120,
+  "match": [
+   "firm tofu"
+  ],
+  "exclude": [],
+  "meat": false
+ },
+ "chickpeas_can": {
+  "zh": "鹰嘴豆罐头",
+  "protein": 7,
+  "kcal": 120,
+  "match": [
+   "chickpeas"
+  ],
+  "exclude": [
+   "roasted"
+  ],
+  "meat": false
+ },
+ "lentils_can": {
+  "zh": "扁豆罐头",
+  "protein": 7,
+  "kcal": 100,
+  "match": [
+   "lentils"
+  ],
+  "exclude": [],
+  "meat": false
+ },
+ "greek_yoghurt": {
+  "zh": "希腊酸奶",
+  "protein": 9,
+  "kcal": 100,
+  "match": [
+   "greek yoghurt",
+   "greek style yoghurt"
+  ],
+  "exclude": [],
+  "meat": false
+ },
+ "milk": {
+  "zh": "牛奶",
+  "protein": 3.4,
+  "kcal": 65,
+  "match": [
+   "full cream milk",
+   "lite milk"
+  ],
+  "exclude": [],
+  "meat": false
+ },
+ "cheese": {
+  "zh": "芝士碎",
+  "protein": 25,
+  "kcal": 400,
+  "match": [
+   "grated cheese",
+   "shredded cheese",
+   "tasty cheese"
+  ],
+  "exclude": [],
+  "meat": false
+ },
+ "rice": {
+  "zh": "大米",
+  "protein": 7,
+  "kcal": 355,
+  "match": [
+   "jasmine rice",
+   "long grain rice",
+   "basmati rice"
+  ],
+  "exclude": [
+   "microwave",
+   "cup"
+  ],
+  "meat": false
+ },
+ "pasta": {
+  "zh": "意面",
+  "protein": 12.5,
+  "kcal": 355,
+  "match": [
+   "spaghetti",
+   "penne",
+   "fusilli"
+  ],
+  "exclude": [
+   "sauce"
+  ],
+  "meat": false
+ },
+ "noodles": {
+  "zh": "福建面（鲜面）",
+  "protein": 5.5,
+  "kcal": 165,
+  "match": [
+   "hokkien noodles"
+  ],
+  "exclude": [
+   "instant"
+  ],
+  "meat": false
+ },
+ "oats": {
+  "zh": "燕麦",
+  "protein": 12,
+  "kcal": 380,
+  "match": [
+   "rolled oats",
+   "quick oats"
+  ],
+  "exclude": [],
+  "meat": false
+ },
+ "broccoli": {
+  "zh": "西兰花",
+  "protein": 4,
+  "kcal": 35,
+  "match": [
+   "broccoli"
+  ],
+  "exclude": [
+   "frozen mix"
+  ],
+  "meat": false
+ },
+ "spinach": {
+  "zh": "菠菜",
+  "protein": 2.5,
+  "kcal": 25,
+  "match": [
+   "baby spinach",
+   "spinach"
+  ],
+  "exclude": [],
+  "meat": false
+ },
+ "capsicum": {
+  "zh": "彩椒",
+  "protein": 1,
+  "kcal": 30,
+  "match": [
+   "capsicum"
+  ],
+  "exclude": [],
+  "meat": false,
+  "each_g": 200
+ },
+ "zucchini": {
+  "zh": "西葫芦",
+  "protein": 1.5,
+  "kcal": 20,
+  "match": [
+   "zucchini"
+  ],
+  "exclude": [],
+  "meat": false
+ },
+ "green_beans": {
+  "zh": "四季豆",
+  "protein": 2,
+  "kcal": 30,
+  "match": [
+   "green beans"
+  ],
+  "exclude": [
+   "canned"
+  ],
+  "meat": false
+ },
+ "mushrooms": {
+  "zh": "蘑菇",
+  "protein": 3,
+  "kcal": 25,
+  "match": [
+   "mushrooms"
+  ],
+  "exclude": [],
+  "meat": false
+ },
+ "carrot": {
+  "zh": "胡萝卜",
+  "protein": 1,
+  "kcal": 35,
+  "match": [
+   "carrots"
+  ],
+  "exclude": [],
+  "meat": false
+ },
+ "potato": {
+  "zh": "土豆",
+  "protein": 2,
+  "kcal": 75,
+  "match": [
+   "washed potatoes",
+   "brushed potatoes",
+   "potatoes"
+  ],
+  "exclude": [
+   "sweet",
+   "chips"
+  ],
+  "meat": false
+ },
+ "sweet_potato": {
+  "zh": "红薯",
+  "protein": 1.6,
+  "kcal": 80,
+  "match": [
+   "sweet potato"
+  ],
+  "exclude": [
+   "chips"
+  ],
+  "meat": false
+ },
+ "tomato_can": {
+  "zh": "番茄罐头",
+  "protein": 1,
+  "kcal": 25,
+  "match": [
+   "diced tomatoes",
+   "crushed tomatoes"
+  ],
+  "exclude": [],
+  "meat": false
+ },
+ "tomato": {
+  "zh": "番茄",
+  "protein": 1,
+  "kcal": 20,
+  "match": [
+   "truss tomatoes",
+   "tomatoes"
+  ],
+  "exclude": [
+   "diced",
+   "crushed",
+   "cherry",
+   "sun dried"
+  ],
+  "meat": false
+ },
+ "frozen_peas": {
+  "zh": "冷冻青豆",
+  "protein": 5,
+  "kcal": 70,
+  "match": [
+   "frozen peas",
+   "garden peas"
+  ],
+  "exclude": [],
+  "meat": false
+ },
+ "banana": {
+  "zh": "香蕉",
+  "protein": 1.2,
+  "kcal": 90,
+  "match": [
+   "bananas"
+  ],
+  "exclude": [],
+  "meat": false
+ }
+}
