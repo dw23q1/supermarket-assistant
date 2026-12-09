@@ -37,6 +37,8 @@ const ICON = {
   plus: '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
   minus: '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>',
   check: '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  calendar: '<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  lock: '<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
 };
 
 function renderFilters() {
@@ -85,23 +87,27 @@ function card(r) {
   const save = round2((r.usualCostPerServing - r.costPerServing) * n);
   const kind = [tagName(state.feed.tags, "cuisines", r.cuisine),
     ...(r.courses || []).map((c) => tagName(state.feed.tags, "courses", c))];
-  const delta = added ? ""
-    : state.shortlist.length
-      ? `<span class="delta">加入后，整包买齐的总价 +${money(marginalCost(state.shortlist, r.id, n, state.feed))}（已扣除共用食材）</span>`
-      : `<span class="delta">按用量算；整包买齐要 ${money(recipeCost(r, n, state.feed).basket)}，剩下的食材还能再做</span>`;
+  // Narrow two-column card: one short price note instead of the long explanation (the menu bar explains totals).
+  const note = added ? "已在清单"
+    : state.shortlist.length ? `加入 +${money(marginalCost(state.shortlist, r.id, n, state.feed))}`
+      : `整包 ${money(recipeCost(r, n, state.feed).basket)}`;
+  const showDeal = state.filters.deals !== "off";
   return `<article class="card">
     <button class="photo" data-open="${r.id}" aria-label="看 ${esc(r.zh)} 的做法">
       <span aria-hidden="true">${r.emoji}</span>${r.image ? `<img src="${esc(r.image)}" alt="" loading="lazy" onerror="this.remove()">` : ""}
-      ${save >= 0.5 && state.filters.deals !== "off" ? `<span class="badge save">省 ${money(save)}</span>` : ""}
-      <span class="badge protein">蛋白质 ${r.proteinPerServing}g</span>
+      ${save >= 0.5 && showDeal ? `<span class="badge save">省 ${money(save)}</span>` : ""}
       ${p.fav ? `<span class="badge mine">已收藏</span>` : p.like ? `<span class="badge mine">喜欢</span>` : ""}
     </button>
-    <div class="card-body"><div>
+    <div class="card-body">
+      <p class="protein"><b class="num">${r.proteinPerServing}</b> g 蛋白质</p>
       <h3>${esc(r.zh)}</h3>
-      <p class="meta">${kind.map(esc).join(" · ")} · ${r.minutes} 分钟${r.minutes > r.activeMinutes ? `（动手 ${r.activeMinutes}）` : ""}${r.halal ? " · 清真友好" : ""}</p>
-      <p class="price"><span class="now num">${money(r.costPerServing)}</span><span class="unit">/份（用量）</span>${state.filters.deals !== "off" && r.usualCostPerServing > r.costPerServing + 0.01 ? `<s>${money(r.usualCostPerServing)}</s>` : ""}${delta}</p>
+      <p class="meta">${kind.map(esc).join(" · ")} · ${r.minutes} 分钟${r.halal ? " · 清真" : ""}</p>
+      <div class="buy">
+        <p class="price"><span class="now num">${money(r.costPerServing)}</span><span class="unit">/份</span>${showDeal && r.usualCostPerServing > r.costPerServing + 0.01 ? `<s class="num">${money(r.usualCostPerServing)}</s>` : ""}
+          <span class="delta">${note}</span></p>
+        <button class="add ${added ? "on" : ""}" data-add="${r.id}" aria-pressed="${added}" aria-label="${added ? "移出清单" : "加入清单"}：${esc(r.zh)}">${added ? ICON.check : ICON.plus}</button>
+      </div>
     </div>
-    <button class="add ${added ? "on" : ""}" data-add="${r.id}" aria-pressed="${added}" aria-label="${added ? "移出清单" : "加入清单"}：${esc(r.zh)}">${added ? ICON.check : ICON.plus}</button></div>
   </article>`;
 }
 
@@ -116,6 +122,8 @@ function renderRecipes() {
   $("#menubar").innerHTML = menuBar();
   $("#view-recipes").innerHTML = `
     ${hidden ? `<div class="count">已隐藏不喜欢的 ${hidden} 道 · <a href="#" data-unhide>恢复</a></div>` : ""}
+    <button class="promo" data-tab="week"><span class="promo-ico">${ICON.calendar}</span>
+      <span class="promo-text"><b>一次买齐一周的菜</b><span>7 天计划和合并清单，会员功能</span></span><span class="promo-lock">${ICON.lock}</span></button>
     ${list.length ? `<div class="list">${list.map(card).join("")}</div>`
       : `<div class="empty"><b>没有符合条件的菜</b>试试关掉「清真」，或换一个菜系。</div>`}`;
 }
