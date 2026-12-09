@@ -1,6 +1,6 @@
 import {
   STRICTNESS, ALL, normalizeFilters, availableCuisines, tagName, filterRecipes, rankRecipes, shoppingList, recipeCost, marginalCost,
-  encodeShare, decodeShare, mergeShortlist, completeCooking,
+  encodeShare, decodeShare, mergeShortlist, completeCooking, round2,
 } from "./logic.js";
 
 // ------------------------------------------------------------ state
@@ -33,35 +33,38 @@ function toast(msg) {
 }
 
 // ------------------------------------------------------------ filters
+const ICON = {
+  plus: '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  minus: '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>',
+  check: '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+};
+
 function renderFilters() {
   const f = state.filters;
   const tags = state.feed.tags;
   const cuisines = availableCuisines(state.feed.recipes, tags);
   if (f.cuisine !== ALL && !cuisines.some((c) => c.id === f.cuisine)) f.cuisine = ALL;
-  const chip = (on, act, v, label, extra = "") =>
-    `<button class="chip ${on ? "on" : ""}" data-act="${act}" data-v="${esc(v)}" aria-pressed="${on}" ${extra}>${esc(label)}</button>`;
+  const pressed = (on) => `aria-pressed="${on}"`;
+  $("#servings").innerHTML = `<div class="stepper" role="group" aria-label="几人份">
+      <button data-act="serv" data-d="-1" aria-label="减少人数">${ICON.minus}</button>
+      <span>${f.servings} 人</span>
+      <button class="plus" data-act="serv" data-d="1" aria-label="增加人数">${ICON.plus}</button></div>`;
   $("#filters").innerHTML = `
-    <div class="frow"><span class="flabel">几人份</span>
-      <span class="stepper"><button data-act="serv" data-d="-1" aria-label="减少">−</button>
-      <span>${f.servings} 人</span><button data-act="serv" data-d="1" aria-label="增加">＋</button></span>
-      ${chip(f.proteinFirst, "protein", "", "蛋白质优先")}
-      ${chip(f.halal, "halal", "", "清真")}
+    <div class="segment" role="group" aria-label="打折要求">
+      ${STRICTNESS.map((s) => `<button class="${f.strictness === s.level ? "on" : ""}" ${pressed(f.strictness === s.level)} data-act="strict" data-v="${s.level}" title="${s.hint}">${s.label}</button>`).join("")}
     </div>
-    <div class="frow"><span class="flabel">打折要求</span>
-      ${STRICTNESS.map((s) => chip(f.strictness === s.level, "strict", s.level, s.label, `title="${s.hint}"`)).join("")}
-    </div>
-    <div class="frow scroll-x" role="group" aria-label="菜系">
-      ${chip(f.cuisine === ALL, "cuisine", ALL, "全部菜系")}
-      ${cuisines.map((c) => chip(f.cuisine === c.id, "cuisine", c.id, c.zh)).join("")}
-    </div>
-    <div class="frow" role="group" aria-label="类型">
-      ${chip(f.course === ALL, "course", ALL, "全部")}
-      ${(tags?.courses || []).map((c) => chip(f.course === c.id, "course", c.id, c.zh)).join("")}
-    </div>`;
+    <button class="toggle ${f.proteinFirst ? "on" : ""}" ${pressed(f.proteinFirst)} data-act="protein">蛋白质优先</button>
+    <button class="toggle ${f.halal ? "on" : ""}" ${pressed(f.halal)} data-act="halal">清真</button>`;
+  const chip = (on, v, label) => `<button class="chip ${on ? "on" : ""}" ${pressed(on)} data-act="cuisine" data-v="${esc(v)}">${esc(label)}</button>`;
+  const course = (on, v, label) => `<button class="${on ? "on" : ""}" ${pressed(on)} data-act="course" data-v="${esc(v)}">${esc(label)}</button>`;
+  $("#cuisine-bar").innerHTML = `
+    <div class="scroll-x">${chip(f.cuisine === ALL, ALL, "全部")}${cuisines.map((c) => chip(f.cuisine === c.id, c.id, c.zh)).join("")}</div>
+    <div class="course"><h2>${f.proteinFirst ? "蛋白质从高到低" : "今日推荐"}</h2>
+      <nav aria-label="类型">${course(f.course === ALL, ALL, "全部")}${(tags?.courses || []).map((c) => course(f.course === c.id, c.id, c.zh)).join("")}</nav></div>`;
 }
 
-$("#filters").addEventListener("click", (e) => {
-  const b = e.target.closest("button"); if (!b) return;
+function onFilterClick(e) {
+  const b = e.target.closest("button[data-act]"); if (!b) return;
   const f = state.filters;
   if (b.dataset.act === "serv") f.servings = Math.min(8, Math.max(1, f.servings + Number(b.dataset.d)));
   if (b.dataset.act === "halal") f.halal = !f.halal;
@@ -70,40 +73,32 @@ $("#filters").addEventListener("click", (e) => {
   if (b.dataset.act === "cuisine") f.cuisine = b.dataset.v;
   if (b.dataset.act === "course") f.course = b.dataset.v;
   persist(); render();
-});
+}
+for (const id of ["#servings", "#filters", "#cuisine-bar"]) $(id).addEventListener("click", onFilterClick);
 
 // ------------------------------------------------------------ cards
 function card(r) {
   const n = state.filters.servings;
-  const c = recipeCost(r, n, state.feed);
   const p = state.prefs[r.id] || {};
   const added = inShortlist(r.id);
-  const tags = [
-    `<span class="tag kind">${esc(tagName(state.feed.tags, "cuisines", r.cuisine))}</span>`,
-    ...(r.courses || []).map((c) => `<span class="tag kind">${esc(tagName(state.feed.tags, "courses", c))}</span>`),
-    r.savingsPct >= 5 ? `<span class="tag deal">比平时省 ${r.savingsPct}%</span>` : "",
-    r.mainRealDealCount ? `<span class="tag deal">主料特价 ×${r.mainRealDealCount}</span>` : "",
-    r.halal ? `<span class="tag halal">${r.hasMeat ? "无猪肉·肉需认准清真" : "清真友好"}</span>` : "",
-    p.fav ? `<span class="tag liked">已收藏</span>` : p.like ? `<span class="tag liked">喜欢</span>` : "",
-    p.stars ? `<span class="tag">我的评分 ${"★".repeat(p.stars)}</span>` : "",
-  ].join("");
+  const save = round2((r.usualCostPerServing - r.costPerServing) * n);
+  const kind = [tagName(state.feed.tags, "cuisines", r.cuisine),
+    ...(r.courses || []).map((c) => tagName(state.feed.tags, "courses", c))];
+  const delta = state.shortlist.length && !added
+    ? `<span class="delta">加入后清单 +${money(marginalCost(state.shortlist, r.id, n, state.feed))}（已扣除共用食材）</span>` : "";
   return `<article class="card">
-    <div class="card-head" data-open="${r.id}">
-      <div class="emoji">${r.emoji}</div>
-      <div style="flex:1">
-        <h3>${esc(r.zh)}</h3><div class="en">${esc(r.en)}</div>
-        <div class="stats"><span>蛋白质 <b>${r.proteinPerServing}g</b>/份</span><span><b>${r.kcalPerServing}</b> kcal/份</span><span>⏱ ${r.minutes} 分钟</span></div>
-      </div>
+    <button class="photo" data-open="${r.id}" aria-label="看 ${esc(r.zh)} 的做法">
+      ${r.image ? `<img src="${esc(r.image)}" alt="" loading="lazy">` : `<span aria-hidden="true">${r.emoji}</span>`}
+      ${save >= 0.5 ? `<span class="badge save">省 ${money(save)}</span>` : ""}
+      <span class="badge protein">蛋白质 ${r.proteinPerServing}g</span>
+      ${p.fav ? `<span class="badge mine">已收藏</span>` : p.like ? `<span class="badge mine">喜欢</span>` : ""}
+    </button>
+    <div class="card-body"><div>
+      <h3>${esc(r.zh)}</h3>
+      <p class="meta">${kind.map(esc).join(" · ")} · ${r.minutes} 分钟${r.halal ? " · 清真友好" : ""}</p>
+      <p class="price"><span class="now num">${money(r.costPerServing)}</span><span class="unit">/份</span>${r.usualCostPerServing > r.costPerServing + 0.01 ? `<s>${money(r.usualCostPerServing)}</s>` : ""}${delta}</p>
     </div>
-    <div class="price">${added
-      ? `<span class="now in">已计入菜单</span><span class="per">占菜单 ${money(marginalCost(state.shortlist, r.id, servingsFor(r.id), state.feed))}</span>`
-      : `<span class="now">+${money(marginalCost(state.shortlist, r.id, n, state.feed))}</span><span class="per">加入后菜单总价增加（${n} 人份，已扣除和其他菜共用的食材）</span>`}</div>
-    <div class="per" style="font-size:12px;color:var(--muted);margin-top:-4px">单独做这道：整包采购 ${money(c.basket)} · 实际用量 ${money(c.used)}${c.usual > c.used + 0.01 ? `（平时 ${money(c.usual)}）` : ""}</div>
-    <div class="tags">${tags}</div>
-    <div class="actions">
-      <button class="btn ${added ? "added" : "primary"}" data-add="${r.id}">${added ? "✓ 已在备选" : "＋ 加入备选"}</button>
-      <button class="btn" data-open="${r.id}">看做法</button>
-    </div>
+    <button class="add ${added ? "on" : ""}" data-add="${r.id}" aria-pressed="${added}" aria-label="${added ? "移出清单" : "加入清单"}：${esc(r.zh)}">${added ? ICON.check : ICON.plus}</button></div>
   </article>`;
 }
 
@@ -112,30 +107,37 @@ function renderRecipes() {
   const hidden = all.filter((r) => state.prefs[r.id]?.like === false).length;
   const list = rankRecipes(filterRecipes(all, state.filters, state.prefs), state.prefs,
     { proteinFirst: state.filters.proteinFirst });
+  const avg = list.length ? list.reduce((s, r) => s + r.costPerServing, 0) / list.length : 0;
+  $("#hero-sub").innerHTML = list.length
+    ? `${list.length} 道菜，平均每份 <b class="num">${money(avg)}</b>` : "没有符合条件的菜";
   $("#menubar").innerHTML = menuBar();
   $("#view-recipes").innerHTML = `
-    <div class="count">今天为你挑了 ${list.length} 道（共 ${all.length} 道）${hidden ? ` · 已隐藏不喜欢的 ${hidden} 道 <a href="#" data-unhide>恢复</a>` : ""}</div>
+    ${hidden ? `<div class="count">已隐藏不喜欢的 ${hidden} 道 · <a href="#" data-unhide>恢复</a></div>` : ""}
     ${list.length ? `<div class="list">${list.map(card).join("")}</div>`
-      : `<div class="empty">没有符合条件的食谱。<br>试试放宽「打折要求」，或换一个菜系。</div>`}`;
+      : `<div class="empty"><b>没有符合条件的菜</b>试试放宽「打折要求」，或换一个菜系。</div>`}`;
+}
+
+function renderWeek() {
+  $("#view-week").innerHTML = `<div class="page-head"><h1>本周</h1><p>一次买齐一周的菜</p></div>
+    <div class="soon"><h2>一周备菜正在做</h2>
+    <p>下个版本上线：一键排好周三到下周二的晚饭，合并成一张采购清单，显示整周总价和省下的钱。整周计划是会员功能，新用户可以免费试用 30 天。</p></div>`;
 }
 
 function menuBar() {
   const entries = state.shortlist.filter((e) => recipeById(e.recipeId));
-  if (!entries.length) {
-    return `<div class="menubar empty-bar">还没选菜。点「加入备选」后，这里显示<b>整个菜单</b>的总价。</div>`;
-  }
+  if (!entries.length) return "";
   const l = shoppingList(entries, state.feed);
   const servings = entries.reduce((s, e) => s + e.servings, 0);
   return `<button class="menubar" data-tab="shortlist">
-    <span>我的菜单 · ${entries.length} 道菜 · 共 ${servings} 份<br><small>${l.saving > 0.01 ? `比平时省 ${money(l.saving)} · ` : ""}平均每份 ${money(l.total / servings)}</small></span>
-    <span class="mtotal">${money(l.total)} <small>看清单 ›</small></span></button>`;
+    <span><b>${entries.length} 道菜 · ${servings} 份</b><br><small>${l.saving > 0.01 ? `比平时省 ${money(l.saving)} · ` : ""}看采购清单</small></span>
+    <span class="mtotal num">${money(l.total)}</span></button>`;
 }
 
 function renderFavs() {
   const favs = state.feed.recipes.filter((r) => state.prefs[r.id]?.fav);
-  $("#view-favs").innerHTML = favs.length
-    ? `<div class="count">收藏的菜会在今日食谱里排得更靠前。</div><div class="list">${favs.map(card).join("")}</div>`
-    : `<div class="empty">还没有收藏。<br>做完一道菜后点「喜欢」或「收藏」。</div>`;
+  $("#view-favs").innerHTML = `<div class="page-head"><h1>我的收藏</h1><p>收藏的菜会在今日推荐里排得更靠前。</p></div>` + (favs.length
+    ? `<div class="list">${favs.map(card).join("")}</div>`
+    : `<div class="empty"><b>还没有收藏</b>做完一道菜后点「收藏」，它会出现在这里。</div>`);
 }
 
 // ------------------------------------------------------------ shortlist
@@ -143,32 +145,32 @@ function renderShortlist() {
   const el = $("#view-shortlist");
   const entries = state.shortlist.filter((e) => recipeById(e.recipeId));
   if (!entries.length) {
-    el.innerHTML = `<div class="empty">备选是空的。<br>在食谱里点「加入备选」，这里会自动合并成一张采购清单。</div>`;
+    el.innerHTML = `<div class="page-head"><h1>清单</h1></div><div class="empty"><b>清单是空的</b>在「今日」点红色加号，选的菜会自动合并成一张采购清单。</div>`;
     return;
   }
   const list = shoppingList(entries, state.feed);
   const left = list.items.filter((i) => !state.checked[i.productId]).length;
-  el.innerHTML = `<div class="list">
+  el.innerHTML = `<div class="page-head"><h1>清单</h1><p>${esc(state.feed.store)}</p></div><div class="list" style="gap:14px">
     <div class="shop-sum">
-      <div class="per" style="color:var(--muted);font-size:13px">整个菜单合计 · ${esc(state.feed.store)}</div>
-      <div class="total">${money(list.total)} ${list.saving > 0.01 ? `<span class="tag deal" style="font-size:13px;vertical-align:middle">比平时省 ${money(list.saving)}</span>` : ""}</div>
-      <div style="font-size:13px;color:var(--muted)">按整包计价 · 还剩 ${left} 样没拿</div>
-      <div class="actions" style="margin-top:6px"><button class="btn primary" data-share>分享给 TA</button><button class="btn" data-clear>清空备选</button></div>
+      <div class="label">整个菜单合计，按整包计价</div>
+      <div><span class="total num">${money(list.total)}</span> ${list.saving > 0.01 ? `<span class="saved">比平时省 ${money(list.saving)}</span>` : ""}</div>
+      <div class="label">还剩 ${left} 样没拿</div>
+      <div class="actions" style="margin-top:8px"><button class="btn primary" data-share>分享给 TA</button><button class="btn" data-clear>清空</button></div>
     </div>
     <div class="section-title">菜单</div>
     ${entries.map((e) => { const r = recipeById(e.recipeId); return `<div class="entry">
       <span>${r.emoji} ${esc(r.zh)}</span>
       <span class="mini"><button data-es="${r.id}" data-d="-1">−</button><span style="min-width:44px;text-align:center">${e.servings} 人</span><button data-es="${r.id}" data-d="1">＋</button>
-      <button class="btn primary sm" data-cook="${r.id}">开始烹饪</button></span></div>`; }).join("")}
-    <div class="section-title">采购清单（真打折的排前面）</div>
+      <button class="btn primary sm" data-cook="${r.id}">开始做</button></span></div>`; }).join("")}
+    <div class="section-title">采购清单 <span class="sub" style="font-weight:400">真打折的排前面</span></div>
     ${list.items.map((i) => { const p = i.product; const done = !!state.checked[i.productId]; return `
       <label class="shop-item ${done ? "done" : ""}">
         <input type="checkbox" data-check="${i.productId}" ${done ? "checked" : ""}/>
-        <div><div class="iname">${esc(p.zh)} ×${i.packs} <span class="meta">（需 ${i.grams}g）</span></div>
-          <div class="meta">${esc(p.brand || "")} ${esc(p.name)} ${esc(p.size || "")}</div>
-          <div class="meta">${dealText(p)} · 用于 ${i.usedBy.map(esc).join("、")}</div>
-          ${p.url ? `<a class="meta" style="color:var(--green)" href="${esc(p.url)}" target="_blank" rel="noopener">在 Coles 查看 ↗</a>` : ""}</div>
-        <div style="text-align:right"><b>${money(i.cost)}</b>${i.saving > 0.01 ? `<div class="meta" style="color:var(--red)">省 ${money(i.saving)}</div>` : ""}</div>
+        <div><div class="iname">${esc(p.zh)} ×${i.packs} <span class="m">（需 ${i.grams}g）</span></div>
+          <div class="m">${esc(p.brand || "")} ${esc(p.name)} ${esc(p.size || "")}</div>
+          <div class="m">${dealText(p)} · 用于 ${i.usedBy.map(esc).join("、")}</div>
+          ${p.url ? `<a class="m" href="${esc(p.url)}" target="_blank" rel="noopener">在 Coles 查看</a>` : ""}</div>
+        <div style="text-align:right"><b>${money(i.cost)}</b>${i.saving > 0.01 ? `<div class="m" style="color:var(--brand)">省 ${money(i.saving)}</div>` : ""}</div>
       </label>`; }).join("")}
     <p class="note">价格来自每周三更新的 Coles 线上价格，店内实际价格可能略有不同。整包价 = 需要的量向上取整到整包。</p>
   </div>`;
@@ -200,7 +202,7 @@ function openDetail(id) {
     ${r.hasMeat && r.halal ? `<div class="note">本菜不含猪肉和酒。肉类请选择带清真认证标志的产品。</div>` : ""}
     <h4>做法</h4><ol class="steps">${r.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>
     <div class="actions" style="margin-top:18px">
-      <button class="btn ${added ? "added" : "primary"}" data-add="${r.id}">${added ? "✓ 已在备选" : "＋ 加入备选"}</button>
+      <button class="btn ${added ? "added" : "primary"}" data-add="${r.id}">${added ? "✓ 已在清单" : "＋ 加入清单"}</button>
       <button class="btn" data-cook="${r.id}">开始烹饪</button>
     </div>
     <p class="note">营养数据为估算值，参考澳洲食物成分数据库（AFCD, FSANZ）。</p>
@@ -258,12 +260,14 @@ function openRating(id) {
 function toggleShortlist(id) {
   if (inShortlist(id)) {
     state.shortlist = state.shortlist.filter((e) => e.recipeId !== id);
-    toast("已移出备选");
+    toast("已移出清单");
   } else {
     state.shortlist.push({ recipeId: id, servings: state.filters.servings });
-    toast(`已加入备选（${state.filters.servings} 人份）`);
+    toast(`已加入清单（${state.filters.servings} 人份）`);
   }
   persist(); render();
+  const btn = document.querySelector(`.add[data-add="${CSS.escape(id)}"]`);
+  if (btn && inShortlist(id)) btn.classList.add("pop");
 }
 
 function shareLink() {
@@ -287,7 +291,7 @@ async function share() {
 
 function showShareLink(url) {
   showSheet(`<div class="panel"><button class="close" data-close aria-label="关闭">✕</button>
-    <h2>分享菜单</h2><p class="sub">把这个链接发给 TA，TA 用超市助手打开后可以把菜单加入自己的备选。</p>
+    <h2>分享菜单</h2><p class="sub">把这个链接发给 TA，TA 用超市助手打开后可以把菜单加入自己的清单。</p>
     <textarea readonly style="width:100%;height:90px;font-size:13px;margin-top:10px">${esc(url)}</textarea></div>`);
 }
 
@@ -301,7 +305,7 @@ function checkIncomingShare() {
     <p class="sub">${known.length} 道菜${incoming.length > known.length ? `（${incoming.length - known.length} 道今天已下架）` : ""}</p>
     ${known.map((e) => { const r = recipeById(e.recipeId); return `<div class="entry" style="margin-top:8px;border:1px solid var(--line)"><span>${r.emoji} ${esc(r.zh)}</span><span>${e.servings} 人份</span></div>`; }).join("")}
     <div class="actions" style="margin-top:16px">
-      <button class="btn primary" data-import>加入我的备选</button><button class="btn" data-close>先不用</button>
+      <button class="btn primary" data-import>加入我的清单</button><button class="btn" data-close>先不用</button>
     </div></div>`);
   checkIncomingShare.pending = incoming;
 }
@@ -320,12 +324,12 @@ document.addEventListener("click", (e) => {
     const wasListed = r.shortlist.length < state.shortlist.length;
     state.shortlist = r.shortlist; state.checked = r.checked; persist();
     openRating.counted = null; openRating(d.done);
-    if (wasListed) toast("这道菜已完成，已从备选移除");
+    if (wasListed) toast("这道菜已完成，已从清单移除");
   } else if (d.import !== undefined) {
     const r = mergeShortlist(state.shortlist, checkIncomingShare.pending || [], state.feed);
     state.shortlist = r.shortlist; persist(); closeSheet();
     state.tab = "shortlist"; render();
-    toast(r.added ? `已加入 ${r.added} 道菜` : "这些菜已经在你的备选里");
+    toast(r.added ? `已加入 ${r.added} 道菜` : "这些菜已经在你的清单里");
   }
   else if (d.star) { state.prefs[d.star].stars = Number(d.n); persist(); openRating(d.star); }
   else if (d.like) {
@@ -361,13 +365,17 @@ document.addEventListener("change", (e) => {
 // ------------------------------------------------------------ render
 function render() {
   renderFilters();
-  for (const v of ["recipes", "shortlist", "favs"]) $(`#view-${v}`).hidden = state.tab !== v;
-  document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === state.tab));
-  $("#filters").hidden = state.tab !== "recipes";
-  $("#menubar").hidden = state.tab === "shortlist";
+  for (const v of ["recipes", "week", "shortlist", "favs"]) $(`#view-${v}`).hidden = state.tab !== v;
+  document.querySelectorAll(".tabs button").forEach((b) => {
+    b.classList.toggle("active", b.dataset.tab === state.tab);
+    if (b.dataset.tab === state.tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  });
+  $("#hero").hidden = $("#cuisine-bar").hidden = state.tab !== "recipes";
+  $("#menubar").hidden = state.tab === "shortlist" || state.tab === "week";
   const badge = $("#shortlist-badge");
   badge.hidden = !state.shortlist.length; badge.textContent = state.shortlist.length;
   if (state.tab === "recipes") renderRecipes();
+  if (state.tab === "week") renderWeek();
   if (state.tab === "shortlist") renderShortlist();
   if (state.tab === "favs") { renderFavs(); $("#menubar").innerHTML = menuBar(); }
 }
@@ -375,7 +383,7 @@ function render() {
 async function init() {
   state.feed = window.__FEED__ || (await (await fetch("data/today.json", { cache: "no-cache" })).json());
   const d = new Date(state.feed.generatedAt);
-  $("#store-line").innerHTML = `${esc(state.feed.store)} · ${d.toLocaleDateString("zh-CN", { month: "long", day: "numeric" })} 更新${state.feed.isSample ? '<span class="sample">示例价格</span>' : ""}`;
+  $("#store-line").innerHTML = `${esc(state.feed.store.replace(/（.*）/, ""))} · ${d.toLocaleDateString("zh-CN", { month: "long", day: "numeric" })}${state.feed.isSample ? '<span class="sample">示例价格</span>' : ""}`;
   // Drop shortlist entries whose recipe is not in today's feed.
   state.shortlist = state.shortlist.filter((e) => recipeById(e.recipeId));
   persist(); render();
