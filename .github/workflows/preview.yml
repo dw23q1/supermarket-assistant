@@ -1,0 +1,32 @@
+# Publishes web/ for every pull request at
+#   https://dw23q1.github.io/supermarket-assistant/pr-preview/pr-<number>/
+# and posts the link (with a QR code for phones) as a PR comment.
+# The preview is removed when the PR is closed or merged.
+name: PR preview
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+
+concurrency: preview-${{ github.ref }}
+
+permissions:
+  contents: write        # push to the gh-pages branch
+  pull-requests: write   # post the preview link
+
+jobs:
+  preview:
+    # Forks cannot write to this repo, so skip them.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: rossjrw/pr-preview-action@v1
+        with:
+          source-dir: ./web/
+          preview-branch: gh-pages
+          umbrella-dir: pr-preview
+          action: auto
+          comment: true
+          qr-code: true
