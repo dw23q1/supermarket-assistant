@@ -9,7 +9,7 @@
   --o-red-600: #D8261C; --o-red-700: #B51E15; --o-red-50: #FDECEA;
   --o-yellow-400: #FFC72C; --o-yellow-50: #FFF6DA;
   --o-ink-900: #1E1A17; --o-ink-600: #6B625C; --o-ink-400: #8A817B;
-  --o-sand-100: #F3EEEA; --o-sand-200: #EEE7E2; --o-sand-300: #F6E3D6;
+  --o-sand-100: #F3EEEA; --o-sand-200: #EEE7E2; --o-sand-300: #F6E3D6; --o-cream-100: #FFF1D6;
   --o-green-700: #1F7A4D; --o-green-50: #E6F4EC; --o-white: #FFFFFF;
   /* options: type, space, radius */
   --o-font-ui: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Helvetica Neue", sans-serif;
@@ -23,7 +23,7 @@
   --text: var(--o-ink-900); --text-muted: var(--o-ink-600); --text-faint: var(--o-ink-400);
   --text-on-brand: var(--o-white);
   --surface: var(--o-white); --surface-sunken: var(--o-sand-100); --line: var(--o-sand-200);
-  --photo-placeholder: var(--o-sand-300);
+  --photo-placeholder: var(--o-cream-100); /* same as the illustration background */
   --ok: var(--o-green-700); --ok-soft: var(--o-green-50);
   --font-ui: var(--o-font-ui); --font-num: var(--o-font-num);
   --gutter: var(--o-space-5);
