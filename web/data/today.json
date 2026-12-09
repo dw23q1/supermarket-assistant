@@ -1,7 +1,8 @@
 {
- "generatedAt": "2026-12-08T18:26:01+00:00",
+ "generatedAt": "2026-12-09T18:10:48+00:00",
  "store": "Coles 悉尼 CBD（邮编 2000）",
  "isSample": true,
+ "rejectedRows": 0,
  "products": {
   "9001": {
    "id": "9001",

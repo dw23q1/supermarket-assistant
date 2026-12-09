@@ -6,8 +6,11 @@ applied in the browser.
 
 Usage:
     python pipeline/generate.py                                  # sample data
-    python pipeline/generate.py --products data/raw/coles_2026-12-10.json \
+    python pipeline/generate.py --products data/raw/coles_2026-12-10.csv \
         --history data/price_history.json --update-history
+
+--products accepts CSV or JSON from any scraper (a Hermes agent, Apify, ...);
+the format is in docs/DATA_FORMAT.md.
 """
 from __future__ import annotations
 
@@ -17,6 +20,8 @@ import re
 import statistics
 from datetime import datetime, timezone
 from pathlib import Path
+
+from sources import load_products
 
 ROOT = Path(__file__).resolve().parent.parent
 PIPE = ROOT / "pipeline"
@@ -30,12 +35,6 @@ HISTORY_WINDOW = 12         # weeks considered when computing the usual price
 def load_json(path: Path):
     with open(path, encoding="utf-8") as f:
         return json.load(f)
-
-
-def load_products(path: Path) -> list[dict]:
-    data = load_json(path)
-    items = data["items"] if isinstance(data, dict) else data
-    return [p for p in items if p.get("type", "product") == "product" and p.get("price")]
 
 
 # ---------------------------------------------------------------- pack size
@@ -187,8 +186,7 @@ def update_history(history: dict, chosen: dict, today: str) -> dict:
 def generate(products_path: Path, history_path: Path, store: str):
     ingredients = load_json(PIPE / "ingredients.json")
     library = load_json(PIPE / "recipes_library.json")["recipes"]
-    raw = load_json(products_path)
-    products = load_products(products_path)
+    products, info = load_products(products_path)
     history = load_json(history_path)["history"] if history_path.exists() else {}
 
     chosen = build_products(products, ingredients, history)
@@ -201,10 +199,10 @@ def generate(products_path: Path, history_path: Path, store: str):
             skipped.append({"recipe": tpl["id"], "missing": missing})
     recipes.sort(key=lambda r: r["score"], reverse=True)
 
-    is_sample = isinstance(raw, dict) and "SAMPLE" in raw.get("_note", "")
     feed = {
         "generatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "store": store, "isSample": is_sample,
+        "store": store or info["store"] or "Coles", "isSample": info["is_sample"],
+        "rejectedRows": len(info["rejected"]),
         "products": {p["id"]: p for p in chosen.values()},
         "recipes": recipes, "skipped": skipped,
     }
@@ -216,7 +214,8 @@ def main():
     ap.add_argument("--products", type=Path, default=PIPE / "sample" / "coles_specials_sample.json")
     ap.add_argument("--history", type=Path, default=PIPE / "sample" / "price_history_sample.json")
     ap.add_argument("--out", type=Path, default=ROOT / "web" / "data" / "today.json")
-    ap.add_argument("--store", default="Coles 悉尼 CBD（邮编 2000）")
+    ap.add_argument("--store", default="Coles 悉尼 CBD（邮编 2000）",
+                    help="label shown in the app; pass an empty string to use the store named in the file")
     ap.add_argument("--update-history", action="store_true",
                     help="append today's unit prices to the history file")
     args = ap.parse_args()
@@ -225,9 +224,13 @@ def main():
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(feed, ensure_ascii=False, indent=1), encoding="utf-8")
     if args.update_history:
-        today = datetime.now().date().isoformat()
+        # Date the observation by when the prices were scraped, not when this script ran.
+        dates = sorted(p["scrapedAt"][:10] for p in load_products(args.products)[0] if p.get("scrapedAt"))
+        today = dates[-1] if dates else datetime.now().date().isoformat()
         update_history(history, chosen, today)
         args.history.write_text(json.dumps({"history": history}, indent=1), encoding="utf-8")
+    if feed["rejectedRows"]:
+        print(f"warning: skipped {feed['rejectedRows']} rows with a missing name or price")
     print(f"{len(feed['recipes'])} recipes -> {args.out}"
           + (f"; skipped {len(feed['skipped'])}: {feed['skipped']}" if feed["skipped"] else ""))
 

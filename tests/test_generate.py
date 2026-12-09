@@ -76,3 +76,25 @@ def test_update_history_appends_once_per_day():
     h = g.update_history({}, chosen, "2026-12-09")
     h = g.update_history(h, chosen, "2026-12-09")
     assert len(h["1"]) == 1
+
+
+def test_csv_and_json_sources_give_the_same_feed():
+    a, _, _ = g.generate(ROOT / "pipeline/sample/coles_specials_sample.json",
+                         ROOT / "pipeline/sample/price_history_sample.json", "s")
+    b, _, _ = g.generate(ROOT / "pipeline/sample/coles_specials_sample.csv",
+                         ROOT / "pipeline/sample/price_history_sample.json", "s")
+    assert [r["id"] for r in a["recipes"]] == [r["id"] for r in b["recipes"]]
+    assert [r["costPerServing"] for r in a["recipes"]] == [r["costPerServing"] for r in b["recipes"]]
+    assert b["isSample"] is True
+
+
+def test_normalise_handles_snake_case_dollars_and_bad_rows():
+    import sources
+    p, why = sources.normalise({"product_name": "Baby Spinach", "current_price": "$4.00",
+                                "was_price": "$5.00", "pack_size": "280g", "link": "https://x"})
+    assert why is None and p["price"] == 4.0 and p["wasPrice"] == 5.0 and p["isOnSpecial"] is True
+    assert p["size"] == "280g" and p["url"] == "https://x" and len(p["id"]) == 10
+    q, _ = sources.normalise({"name": "Milk", "price": "3.30", "was_price": "3.30"})
+    assert q["wasPrice"] is None and q["isOnSpecial"] is False
+    assert sources.normalise({"name": "No price"})[0] is None
+    assert sources.normalise({"price": "2"})[0] is None

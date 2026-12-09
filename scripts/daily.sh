@@ -5,11 +5,13 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# Optional: fetch through Apify instead of your own scraper (needs APIFY_TOKEN).
 if [[ "${1:-}" == "fetch" ]]; then
   python3 pipeline/fetch_specials.py --postcode "${POSTCODE:-2000}"
 fi
 
-latest=$(ls -1 data/raw/coles_*.json 2>/dev/null | tail -n 1 || true)
+# Newest price file from any scraper: Hermes agent, Apify, ... (CSV or JSON, see docs/DATA_FORMAT.md)
+latest=$(ls -1t data/raw/coles_*.json data/raw/coles_*.csv 2>/dev/null | head -n 1 || true)
 if [[ -z "$latest" ]]; then
   echo "No real Coles data yet (data/raw/ is empty); building from sample data."
   python3 pipeline/generate.py
