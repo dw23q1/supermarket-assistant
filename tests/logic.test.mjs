@@ -148,3 +148,12 @@ test("cooking time: hands-on adds up, waiting overlaps", async () => {
   assert.equal(t("stew", "stew").total, 35, "same dish twice counts once");
   for (const r of feed.recipes) assert.ok(r.activeMinutes > 0 && r.activeMinutes <= r.minutes, r.id);
 });
+
+test("used cost = per-serving cost × servings; whole packs never cost less", async () => {
+  const { usedCost } = await import("../web/js/logic.js");
+  const r = feed.recipes.find((x) => x.id === "beef-broccoli");
+  const e = [{ recipeId: r.id, servings: 1 }];
+  assert.equal(usedCost(e, feed), r.costPerServing);
+  assert.ok(shoppingList(e, feed).total >= usedCost(e, feed));
+  assert.equal(usedCost([{ recipeId: r.id, servings: 3 }], feed), Math.round(r.costPerServing * 300) / 100);
+});

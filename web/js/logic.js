@@ -107,6 +107,12 @@ export function shoppingList(entries, feed) {
   return { items, total, usualTotal, saving: Math.max(0, round2(usualTotal - total)) };
 }
 
+/** What the dishes actually use, at today's prices (the rest of each pack stays in the fridge). */
+export function usedCost(entries, feed) {
+  const byId = Object.fromEntries(feed.recipes.map((r) => [r.id, r]));
+  return round2(entries.reduce((s, e) => s + (byId[e.recipeId] ? byId[e.recipeId].costPerServing * e.servings : 0), 0));
+}
+
 /** Cost of one recipe for n servings: cost of what you use, and cost of whole packs. */
 export function recipeCost(recipe, servings, feed) {
   const used = round2(recipe.costPerServing * servings);
