@@ -124,7 +124,7 @@ function renderRecipes() {
     ${hidden ? `<div class="count">已隐藏不喜欢的 ${hidden} 道 · <a href="#" data-unhide>恢复</a></div>` : ""}
     <button class="promo" data-tab="week"><span class="promo-ico">${ICON.calendar}</span>
       <span class="promo-text"><b>一次买齐一周的菜</b><span>7 天计划和合并清单，会员功能</span></span><span class="promo-lock">${ICON.lock}</span></button>
-    ${list.length ? `<div class="list">${list.map(card).join("")}</div>`
+    ${list.length ? `<div class="list grid">${list.map(card).join("")}</div>`
       : `<div class="empty"><b>没有符合条件的菜</b>试试关掉「清真」，或换一个菜系。</div>`}`;
 }
 
@@ -147,7 +147,7 @@ function menuBar() {
 function renderFavs() {
   const favs = state.feed.recipes.filter((r) => state.prefs[r.id]?.fav);
   $("#view-favs").innerHTML = `<div class="page-head"><h1>我的收藏</h1><p>收藏的菜会在今日推荐里排得更靠前。</p></div>` + (favs.length
-    ? `<div class="list">${favs.map(card).join("")}</div>`
+    ? `<div class="list grid">${favs.map(card).join("")}</div>`
     : `<div class="empty"><b>还没有收藏</b>做完一道菜后点「收藏」，它会出现在这里。</div>`);
 }
 
