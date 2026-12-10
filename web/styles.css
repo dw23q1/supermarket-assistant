@@ -45,7 +45,8 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 /* ---------- recipe cards */
 .count { color: var(--text-muted); font-size: 13px; padding: 0 var(--gutter); }
 .count a { color: var(--brand); }
-.list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px var(--gutter) 8px; }
+.list { display: grid; gap: 24px; padding: 12px var(--gutter) 8px; }
+.list.grid { grid-template-columns: 1fr 1fr; gap: 12px; }
 .card { display: flex; flex-direction: column; background: var(--surface); border-radius: var(--radius-card); overflow: hidden;
   box-shadow: 0 0 0 1px var(--line); }
 .photo { position: relative; aspect-ratio: 1 / 1; overflow: hidden; background: var(--photo-placeholder);
