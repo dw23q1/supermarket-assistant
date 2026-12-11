@@ -1,0 +1,41 @@
+/*
+ * Motion. Every duration, curve and distance lives in this file; web/js/motion.js reads
+ * these variables, so change numbers here only. Animate transform and opacity only.
+ */
+:root {
+  --motion-fast: 150ms;   /* press, fades, tab switch */
+  --motion-base: 220ms;   /* exits, small content */
+  --motion-slow: 280ms;   /* sheets, pages, list reorder */
+  --motion-ease-out: cubic-bezier(.2, .8, .2, 1);  /* entering */
+  --motion-ease-in: cubic-bezier(.4, 0, 1, 1);     /* leaving */
+  --motion-rise: 8px;          /* list items fade in from this far below */
+  --motion-step: 24px;         /* cooking step content slides this far */
+  --motion-press: .97;         /* button scale while pressed */
+  --motion-stagger-total: 100ms; /* sum of delays in a staggered list (item 200ms + this <= 300ms) */
+  --motion-swipe-close: 80px;  /* drag a sheet down this far to close it */
+  --motion-dialog-scale: .94;  /* centred dialogs grow from this size while fading in */
+}
+
+/* Reduce Motion: no movement or scaling, fades only (motion.js swaps slides for fades too). */
+@media (prefers-reduced-motion: reduce) {
+  :root { --motion-rise: 0px; --motion-step: 0px; --motion-press: 1; --motion-dialog-scale: 1; }
+}
+
+/* ---------- press feedback */
+button { transition: transform var(--motion-fast) var(--motion-ease-out), opacity var(--motion-fast) var(--motion-ease-out); }
+button:not(:disabled):active { transform: scale(var(--motion-press)); }
+a:active { opacity: .6; }
+
+/* ---------- deal segment: a sliding pill instead of a background swap */
+.segment { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.segment .pill { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / var(--n)); border-radius: var(--radius-control);
+  background: var(--surface); transform: translateX(calc(100% * var(--i))); }
+.segment button { position: relative; z-index: 1; }
+
+/* ---------- sheets */
+.grabber { width: 36px; height: 5px; border-radius: 3px; background: var(--line); margin: -8px auto 10px; }
+.cook .progress i { width: 100%; transform-origin: left center; }
+
+/* ---------- photos fade in once they have loaded (already-seen photos start visible) */
+.photo img, .detail-img { opacity: 0; transition: opacity var(--motion-base) var(--motion-ease-out); }
+.photo img.ready, .detail-img.ready { opacity: 1; }
