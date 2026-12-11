@@ -76,7 +76,7 @@ function openPaywall(ctx = {}) {
     <h2>一次买齐一周的菜</h2>
     <p class="sub">${lead}</p>
     <ul class="perks">
-      <li><i class="yes">${ICON.check}</i><span><b>清单不限顿数</b>免费版每份清单最多 ${FREE_MEAL_LIMIT} 顿</span></li>
+      <li><i class="yes">${ICON.check}</i><span><b>清单不限顿数</b>免费版每份清单最多 ${FREE_MEAL_LIMIT} 顿（一道主食算一顿，配菜不算）</span></li>
       <li><i>${ICON.calendar}</i><span><b>本周备菜</b>自动排好 7 天的饭 · 即将上线</span></li>
       <li><i class="yes">${ICON.check}</i><span><b>饮食日志和营养缺口</b>看这周吃得够不够、缺什么</span></li>
     </ul>
@@ -258,7 +258,7 @@ function menuBar() {
   const l = shoppingList(entries, state.feed);
   const servings = entries.reduce((s, e) => s + e.servings, 0);
   return `<button class="menubar" data-tab="shortlist">
-    <span><b>${entries.length} 道菜 · ${servings} 份 · 约 ${cookingTime(entries, state.feed).total} 分钟</b><br><small>这顿用掉 ${money(usedCost(entries, state.feed))} · 整包买齐${l.saving > 0.01 ? `，比平时省 ${money(l.saving)}` : ""}</small></span>
+    <span><b>${entries.length} 道菜 · ${isMemberNow() ? `${servings} 份` : `${meals(entries)}/${FREE_MEAL_LIMIT} 顿`} · 约 ${cookingTime(entries, state.feed).total} 分钟</b><br><small>这顿用掉 ${money(usedCost(entries, state.feed))} · 整包买齐${l.saving > 0.01 ? `，比平时省 ${money(l.saving)}` : ""}</small></span>
     <span class="mtotal"><span class="num">${money(l.total)}</span><small>整包买齐</small></span></button>`;
 }
 
