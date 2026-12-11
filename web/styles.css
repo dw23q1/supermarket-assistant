@@ -314,3 +314,10 @@ ol.steps li { margin-bottom: 8px; }
 .tier.free { background: var(--surface); color: var(--text-muted); }
 .quota { display: flex; justify-content: space-between; width: 100%; margin-top: 8px; padding: 10px 12px; border: 0; border-radius: var(--o-radius-s); background: rgba(255, 255, 255, .14); color: inherit; font-size: 13px; font-weight: 700; }
 .quota span { color: var(--highlight); }
+
+/* ---------------- centred dialog (first-run profile) */
+.sheet.dialog-wrap { align-items: center; padding: var(--gutter); }
+.dialog { position: relative; width: 100%; max-width: 360px; max-height: 88vh; overflow-y: auto; background: var(--surface);
+  border-radius: 24px; padding: 22px 20px 20px; box-shadow: 0 20px 50px rgba(30, 26, 23, .25); }
+.dialog h2 { margin: 0 0 4px; font-size: 22px; font-weight: 900; }
+.dialog h4 { margin: 18px 0 8px; font-size: 15px; font-weight: 800; }

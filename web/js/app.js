@@ -324,9 +324,10 @@ function addToLog(id, servings = 1) {
 
 function openProfile(first = false) {
   const pf = state.profile || {};
-  showSheet(`<div class="panel onboard">
+  // Centred dialog, not a bottom sheet (Daniel 2026-12-11). First run can't be dismissed without choosing.
+  showDialog(`<div class="dialog onboard" role="dialog" aria-modal="true" aria-labelledby="onboard-title" ${first ? 'data-required' : ""}>
     ${first ? "" : '<button class="close" data-close aria-label="关闭">✕</button>'}
-    <h2>${first ? "欢迎来到超市助手" : "修改我的资料"}</h2>
+    <h2 id="onboard-title">${first ? "欢迎来到超市助手" : "修改我的资料"}</h2>
     <p class="sub">用来算你每顿需要多少蛋白质和蔬菜。只存在这台手机上，不上传。</p>
     <h4>性别</h4>
     <div class="actions"><button class="btn ${pf.sex === "f" ? "primary" : ""}" data-sex="f">女</button><button class="btn ${pf.sex === "m" ? "primary" : ""}" data-sex="m">男</button></div>
@@ -456,12 +457,13 @@ function setSheet(html, kind = "panel") {
     s.replaceChildren(scrim, box); s.hidden = false;
     motion.backdropIn(scrim);
   }
-  s.className = kind === "page" ? "sheet cook-wrap" : "sheet";
+  s.className = kind === "page" ? "sheet cook-wrap" : kind === "dialog" ? "sheet dialog-wrap" : "sheet";
   sheetKind = kind;
   motion.enter(box, kind);
   return box;
 }
 const showSheet = (html) => setSheet(html, "panel");
+const showDialog = (html) => setSheet(html, "dialog");
 function closeSheet() {
   const s = $("#sheet");
   if (s.hidden) return Promise.resolve();
@@ -583,7 +585,10 @@ function checkIncomingShare() {
 
 document.addEventListener("click", (e) => {
   const t = e.target.closest("[data-ate],[data-logdel],[data-undolog],[data-profile],[data-sex],[data-saveprofile],[data-open],[data-add],[data-cook],[data-step],[data-done],[data-star],[data-like],[data-fav],[data-close],[data-share],[data-clear],[data-es],[data-unhide],[data-tab],[data-import],[data-paywall],[data-trial],[data-buy],[data-pay],[data-cancel-member]");
-  if (!t) { if (e.target.id === "sheet" || e.target.classList.contains("scrim")) closeSheet(); return; }
+  if (!t) {
+    if ((e.target.id === "sheet" || e.target.classList.contains("scrim")) && !$("#sheet [data-required]")) closeSheet();
+    return;
+  }
   const d = t.dataset;
   if (d.tab) {
     const changed = d.tab !== state.tab;
