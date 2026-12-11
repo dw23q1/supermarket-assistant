@@ -203,3 +203,80 @@ export function cookingTime(entries, feed) {
 export function round2(x) {
   return Math.round(x * 100) / 100;
 }
+
+// ------------------------------------------------------------ membership (docs/specs/membership.md)
+
+export const FREE_MEAL_LIMIT = 4;
+export const TRIAL_DAYS = 30;
+export const PRICE_MONTHLY = 5.99;
+const DAY_MS = 86400000;
+
+/**
+ * How many meals a list covers. Only main dishes count (sides go with a main);
+ * each main counts servings / household, rounded, at least 1.
+ */
+export function mealCount(entries, feed, household) {
+  const byId = Object.fromEntries(feed.recipes.map((r) => [r.id, r]));
+  const people = Math.max(1, household || 1);
+  return entries.reduce((sum, e) => {
+    const r = byId[e.recipeId];
+    if (!r || !(r.courses || []).includes("main")) return sum;
+    return sum + Math.max(1, Math.round(e.servings / people));
+  }, 0);
+}
+
+/** Free users may not grow a list past the limit; lists that are already over stay as they are. */
+export function withinFreeLimit(before, after, feed, household) {
+  const n = mealCount(after, feed, household);
+  return n <= FREE_MEAL_LIMIT || n <= mealCount(before, feed, household);
+}
+
+/**
+ * Membership state, stored on the phone for now (simulated payment).
+ * Shape: {plan: "trial"|"monthly", start, until, trialUsed} (ms timestamps).
+ * Also accepts the older {trialStart, paid} shape.
+ */
+export function memberStatus(member, now = Date.now()) {
+  const m = member || {};
+  let until = m.until ?? null;
+  let plan = m.plan ?? null;
+  if (until == null && m.trialStart != null) { until = m.trialStart + TRIAL_DAYS * DAY_MS; plan = "trial"; }
+  if (m.paid) return { active: true, plan: "monthly", until: null, daysLeft: null, trialUsed: true };
+  const active = until != null && now < until;
+  return {
+    active, plan: active ? plan : null, until,
+    daysLeft: active ? Math.ceil((until - now) / DAY_MS) : 0,
+    trialUsed: Boolean(m.trialUsed || m.trialStart != null || plan === "trial"),
+  };
+}
+
+export function isMember(member, now = Date.now()) {
+  return memberStatus(member, now).active;
+}
+
+export function startTrial(member, now = Date.now()) {
+  if (memberStatus(member, now).trialUsed) return member;
+  return { plan: "trial", start: now, until: now + TRIAL_DAYS * DAY_MS, trialUsed: true, simulated: true };
+}
+
+/** One month from now (calendar month). Simulated: no renewal. */
+export function purchaseMonthly(member, now = Date.now()) {
+  const d = new Date(now);
+  d.setMonth(d.getMonth() + 1);
+  return { plan: "monthly", start: now, until: d.getTime(), trialUsed: memberStatus(member, now).trialUsed, simulated: true };
+}
+
+export function cancelMembership(member, now = Date.now()) {
+  return { ...(member || {}), until: now, trialStart: undefined, paid: false, trialUsed: memberStatus(member, now).trialUsed };
+}
+
+/** Import shared dishes in order while they fit the free limit; return the ones left out. */
+export function fitFreeLimit(mine, incoming, feed, household) {
+  let kept = mine.map((e) => ({ ...e }));
+  const left = [];
+  for (const e of incoming) {
+    const next = mergeShortlist(kept, [e], feed).shortlist;
+    if (withinFreeLimit(kept, next, feed, household)) kept = next; else left.push(e);
+  }
+  return { shortlist: kept, left };
+}

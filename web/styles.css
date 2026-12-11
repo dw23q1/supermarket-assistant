@@ -193,3 +193,37 @@ ol.steps li { margin-bottom: 8px; }
 @keyframes drop { from { transform: translate(-50%, -12px); opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* membership (docs/specs/membership.md) */
+.paywall { text-align: center; display: grid; gap: 10px; }
+.paywall .pw-ico { justify-self: center; width: 56px; height: 56px; border-radius: 16px; background: var(--highlight); display: grid; place-items: center; }
+.paywall svg, .perks svg { width: 26px; height: 26px; stroke: currentColor; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.paywall .sub { margin: 0; color: var(--text-muted); font-size: 15px; line-height: 1.5; }
+.paywall .sub b { color: var(--brand); font-family: var(--font-num); font-weight: 400; }
+.perks { list-style: none; margin: 6px 0; padding: 14px; display: grid; gap: 12px; text-align: left; background: var(--surface-sunken); border-radius: var(--o-radius-m); }
+.perks li { display: flex; gap: 10px; align-items: flex-start; }
+.perks i { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--text-muted); }
+.perks i.yes { background: var(--ok-soft); color: var(--ok); }
+.perks i svg { width: 16px; height: 16px; }
+.perks span { display: grid; font-size: 13px; color: var(--text-muted); }
+.perks b { font-size: 15px; color: var(--text); }
+.btn.big { flex: none; width: 100%; min-height: 52px; font-size: 17px; font-weight: 800; }
+.paywall .btn { flex: none; width: 100%; }
+.pw-then { margin: -4px 0 0; font-size: 13px; color: var(--text-muted); }
+.link-btn { border: 0; background: none; color: var(--text-muted); font-size: 15px; min-height: var(--tap); padding: 0 8px; text-decoration: underline; text-underline-offset: 3px; }
+.checkout { display: grid; gap: 12px; }
+.co-row { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 16px; }
+.co-row b { font-size: 22px; font-weight: 400; }
+.co-row.muted { color: var(--text-muted); font-size: 14px; }
+.demo-note { background: var(--highlight-soft); border-radius: var(--o-radius-s); padding: 12px; font-size: 14px; line-height: 1.5; }
+.member-card { display: flex; align-items: center; gap: 12px; margin: 10px var(--gutter) 18px; padding: 16px; border-radius: var(--radius-card); background: var(--surface-sunken); }
+.member-card > div { flex: 1; min-width: 0; }
+.member-card b { display: block; font-size: 17px; font-weight: 900; margin-top: 4px; }
+.member-card p { margin: 4px 0 0; font-size: 13px; color: var(--text-muted); }
+.member-card.on { background: var(--brand); color: var(--text-on-brand); }
+.member-card.on p, .member-card.on .link-btn { color: rgba(255, 255, 255, .85); }
+.member-card .link-btn { flex: none; font-size: 13px; }
+.tier { display: inline-block; font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: var(--radius-control); background: var(--highlight); color: var(--text); }
+.tier.free { background: var(--surface); color: var(--text-muted); }
+.quota { display: flex; justify-content: space-between; width: 100%; margin-top: 8px; padding: 10px 12px; border: 0; border-radius: var(--o-radius-s); background: rgba(255, 255, 255, .14); color: inherit; font-size: 13px; font-weight: 700; }
+.quota span { color: var(--highlight); }
