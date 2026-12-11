@@ -21,7 +21,6 @@
         <div id="servings"></div>
       </div>
       <h1 id="hero-title">今天吃什么</h1>
-      <p class="hero-sub" id="hero-sub"></p>
       <div class="hero-filters" id="filters" aria-label="筛选"></div>
     </header>
 
@@ -36,6 +35,7 @@
 
     <div id="menubar" class="menubar-wrap"></div>
     <nav class="tabs" aria-label="主导航">
+      <span class="lens" aria-hidden="true"></span>
       <button data-tab="recipes" class="active"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>今日</button>
       <button data-tab="week"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>本周</button>
       <button data-tab="shortlist"><span class="ico"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg><b id="shortlist-badge" hidden></b></span>清单</button>

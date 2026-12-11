@@ -143,28 +143,25 @@ function renderFilters() {
   if (f.cuisine !== ALL && !cuisines.some((c) => c.id === f.cuisine)) f.cuisine = ALL;
   const pressed = (on) => `aria-pressed="${on}"`;
   const segIdx = DEAL_MODES.findIndex((m) => m.id === f.deals);
-  const prevTitle = $("#cuisine-bar h2")?.textContent;
   $("#servings").innerHTML = `<div class="stepper" role="group" aria-label="几人份">
       <button data-act="serv" data-d="-1" aria-label="减少人数">${ICON.minus}</button>
       <span>${f.servings} 人</span>
       <button class="plus" data-act="serv" data-d="1" aria-label="增加人数">${ICON.plus}</button></div>`;
   $("#filters").innerHTML = `
-    <div class="segment" role="group" aria-label="特价" style="--n:${DEAL_MODES.length};--i:${segIdx}"><span class="pill" aria-hidden="true"></span>
+    <div class="segment glass" role="group" aria-label="特价" style="--n:${DEAL_MODES.length};--i:${segIdx}"><span class="pill" aria-hidden="true"></span>
       ${DEAL_MODES.map((m) => `<button class="${f.deals === m.id ? "on" : ""}" ${pressed(f.deals === m.id)} data-act="deals" data-v="${m.id}" title="${m.hint}">${m.label}</button>`).join("")}
     </div>
-    <button class="toggle ${f.proteinFirst ? "on" : ""}" ${pressed(f.proteinFirst)} data-act="protein">蛋白质优先</button>
-    <button class="toggle ${f.halal ? "on" : ""}" ${pressed(f.halal)} data-act="halal">清真</button>`;
+    <button class="toggle glass ${f.proteinFirst ? "on" : ""}" ${pressed(f.proteinFirst)} data-act="protein">蛋白质优先</button>
+    <button class="toggle glass ${f.halal ? "on" : ""}" ${pressed(f.halal)} data-act="halal">清真</button>`;
   const count = (v) => filterRecipes(state.feed.recipes, { ...f, cuisine: v }, state.prefs).length;
   const chip = (on, v, label) => `<button class="chip ${on ? "on" : ""}" ${pressed(on)} data-act="cuisine" data-v="${esc(v)}">${esc(label)}<span class="n num">${count(v)}</span></button>`;
-  const course = (on, v, label) => `<button class="${on ? "on" : ""}" ${pressed(on)} data-act="course" data-v="${esc(v)}">${esc(label)}</button>`;
-  $("#cuisine-bar").innerHTML = `
-    <div class="scroll-x">${chip(f.cuisine === ALL, ALL, "全部")}${cuisines.map((c) => chip(f.cuisine === c.id, c.id, c.zh)).join("")}</div>
-    <div class="course"><h2>${f.proteinFirst ? "蛋白质从高到低" : f.deals === "off" ? "按健康程度排" : "省得多的排前面"}</h2>
-      <nav aria-label="类型">${course(f.course === ALL, ALL, "全部")}${(tags?.courses || []).map((c) => course(f.course === c.id, c.id, c.zh)).join("")}</nav></div>`;
+  // Course chips sit at the end of the same row; tapping the active one clears it.
+  const course = (c) => `<button class="chip ${f.course === c.id ? "on" : ""}" ${pressed(f.course === c.id)} data-act="course" data-v="${esc(c.id)}">${esc(c.zh)}</button>`;
+  $("#cuisine-bar").innerHTML = `<div class="scroll-x" role="group" aria-label="菜系和类型">
+    ${chip(f.cuisine === ALL, ALL, "全部")}${cuisines.map((c) => chip(f.cuisine === c.id, c.id, c.zh)).join("")}
+    <span class="chip-sep" aria-hidden="true"></span>${(tags?.courses || []).map(course).join("")}</div>`;
   if (renderFilters.seg !== undefined && renderFilters.seg !== segIdx) motion.slidePill($("#filters .pill"), renderFilters.seg, segIdx);
   renderFilters.seg = segIdx;
-  const title = $("#cuisine-bar h2");
-  if (prevTitle && prevTitle !== title.textContent) motion.fadeIn(title);
 }
 
 let filtering = false;
@@ -183,7 +180,7 @@ async function onFilterClick(e) {
   if (b.dataset.act === "protein") f.proteinFirst = !f.proteinFirst;
   if (b.dataset.act === "deals") f.deals = b.dataset.v;
   if (b.dataset.act === "cuisine") f.cuisine = b.dataset.v;
-  if (b.dataset.act === "course") f.course = b.dataset.v;
+  if (b.dataset.act === "course") f.course = f.course === b.dataset.v ? ALL : b.dataset.v;
   persist();
   const cards = () => document.querySelectorAll("#view-recipes .card");
   motion.reorder(cards, render, () => $("#view-recipes .list"));
@@ -199,31 +196,34 @@ function card(r) {
   const p = state.prefs[r.id] || {};
   const added = inShortlist(r.id);
   const save = round2((r.usualCostPerServing - r.costPerServing) * n);
-  const kind = [tagName(state.feed.tags, "cuisines", r.cuisine),
-    ...(r.courses || []).map((c) => tagName(state.feed.tags, "courses", c))];
-  // Narrow two-column card: one short price note instead of the long explanation (the menu bar explains totals).
+  // One line of meta: protein first; side dishes are labelled, mains are the default. Halal lives in the filter and detail sheet.
+  const meta = [`${r.proteinPerServing}g 蛋白质`, (r.courses || []).includes("main") ? "" : tagName(state.feed.tags, "courses", (r.courses || [])[0]),
+    `${r.minutes} 分钟`].filter(Boolean);
+  // Marginal cost only matters once something is in the list; the basket price lives in the detail sheet.
   const note = added ? "已在清单"
-    : state.shortlist.length ? `加入 +${money(marginalCost(state.shortlist, r.id, n, state.feed))}`
-      : `整包 ${money(recipeCost(r, n, state.feed).basket)}`;
+    : state.shortlist.length ? `加入 +${money(marginalCost(state.shortlist, r.id, n, state.feed))}` : "";
   const showDeal = state.filters.deals !== "off";
   return `<article class="card" data-id="${esc(r.id)}">
-    <button class="photo" data-open="${r.id}" aria-label="看 ${esc(r.zh)} 的做法">
-      <span aria-hidden="true">${r.emoji}</span>${r.image ? `<img src="${esc(r.image)}" alt="" loading="lazy"${imgReady(r.image)} onerror="this.remove()">` : ""}
-      ${save >= 0.5 && showDeal ? `<span class="badge save">省 ${money(save)}</span>` : ""}
-      ${p.fav ? `<span class="badge mine">已收藏</span>` : p.like ? `<span class="badge mine">喜欢</span>` : ""}
-    </button>
+    <div class="media">
+      <button class="photo" data-open="${r.id}" aria-label="看 ${esc(r.zh)} 的做法">
+        <span aria-hidden="true">${r.emoji}</span>${r.image ? `<img src="${esc(r.image)}" alt="" loading="lazy"${imgReady(r.image)} onerror="this.remove()">` : ""}
+        ${save >= 0.5 && showDeal ? `<span class="badge save">省 ${money(save)}</span>` : ""}
+        ${p.fav ? `<span class="badge mine">已收藏</span>` : p.like ? `<span class="badge mine">喜欢</span>` : ""}
+      </button>
+      <button class="add ${added ? "on" : ""}" data-add="${r.id}" aria-pressed="${added}" aria-label="${added ? "移出清单" : "加入清单"}：${esc(r.zh)}">${added ? ICON.check : ICON.plus}</button>
+    </div>
     <div class="card-body">
-      <p class="protein"><b class="num">${r.proteinPerServing}</b> g 蛋白质</p>
       <h3>${esc(r.zh)}</h3>
-      <p class="meta">${kind.map(esc).join(" · ")} · ${r.minutes} 分钟${r.halal ? " · 清真" : ""}</p>
-      <div class="buy">
-        <p class="price"><span class="now num">${money(r.costPerServing)}</span><span class="unit">/份</span>${showDeal && r.usualCostPerServing > r.costPerServing + 0.01 ? `<s class="num">${money(r.usualCostPerServing)}</s>` : ""}
-          <span class="delta">${note}</span></p>
-        <button class="add ${added ? "on" : ""}" data-add="${r.id}" aria-pressed="${added}" aria-label="${added ? "移出清单" : "加入清单"}：${esc(r.zh)}">${added ? ICON.check : ICON.plus}</button>
-      </div>
+      <p class="meta">${meta.map(esc).join(" · ")}</p>
+      <p class="price"><span class="now num">${money(r.costPerServing)}</span><span class="unit">/份</span></p>
+      ${note ? `<p class="delta">${note}</p>` : ""}
     </div>
   </article>`;
 }
+
+/** The week-plan entry inside the grid: opens 本周 for members, the paywall for everyone else. */
+const promo = () => `<button class="promo" ${isMemberNow() ? 'data-tab="week"' : "data-paywall"}><span class="promo-ico">${ICON.calendar}</span>
+  <span class="promo-text"><b>一次买齐一周的菜</b><span>${isMemberNow() ? "会员 · 清单不限顿数" : `免费版清单最多 ${FREE_MEAL_LIMIT} 顿，会员不限`}</span></span>${isMemberNow() ? "" : `<span class="promo-lock">${ICON.lock}</span>`}</button>`;
 
 function renderRecipes() {
   const all = state.feed.recipes;
@@ -231,16 +231,11 @@ function renderRecipes() {
   const gap = homeGap();
   const list = rankRecipes(filterRecipes(all, state.filters, state.prefs), state.prefs,
     { proteinFirst: state.filters.proteinFirst, deals: state.filters.deals, gap });
-  const avg = list.length ? list.reduce((s, r) => s + r.costPerServing, 0) / list.length : 0;
-  $("#hero-sub").innerHTML = list.length
-    ? `${list.length} 道菜，平均每份 <b class="num">${money(avg)}</b>` : "没有符合条件的菜";
   $("#menubar").innerHTML = menuBar();
   $("#view-recipes").innerHTML = `
     ${gap?.lacking ? `<button class="gap-line" data-tab="favs">本周${NUTRIENT_ZH[gap.lacking]}偏少，${NUTRIENT_ZH[gap.lacking]}多的菜排前面了 ›</button>` : ""}
     ${hidden ? `<div class="count">已隐藏不喜欢的 ${hidden} 道 · <a href="#" data-unhide>恢复</a></div>` : ""}
-    <button class="promo" ${isMemberNow() ? 'data-tab="week"' : "data-paywall"}><span class="promo-ico">${ICON.calendar}</span>
-      <span class="promo-text"><b>一次买齐一周的菜</b><span>${isMemberNow() ? "会员 · 清单不限顿数" : `免费版清单最多 ${FREE_MEAL_LIMIT} 顿，会员不限`}</span></span>${isMemberNow() ? "" : `<span class="promo-lock">${ICON.lock}</span>`}</button>
-    ${list.length ? `<div class="list grid">${list.map(card).join("")}</div>`
+    ${list.length ? `<div class="list grid">${list.map((r, i) => (i === 4 ? promo() : "") + card(r)).join("")}${list.length <= 4 ? promo() : ""}</div>`
       : `<div class="empty"><b>没有符合条件的菜</b>试试关掉「清真」，或换一个菜系。</div>`}`;
 }
 
@@ -414,7 +409,7 @@ function openDetail(id) {
     <button class="close" data-close aria-label="关闭">✕</button>
     ${r.image ? `<img class="detail-img" src="${esc(r.image)}" alt="${esc(r.zh)}"${imgReady(r.image)}><p class="img-note">图片为示意${r.imageCredit ? ` · <a href="${esc(r.imageCredit)}" target="_blank" rel="noopener">图片来自 Unsplash</a>` : ""}</p>` : ""}
     <h2>${r.image ? "" : r.emoji + " "}${esc(r.zh)}</h2>
-    <div class="stats"><span>蛋白质 <b>${r.proteinPerServing}g</b>/份</span><span><b>${r.kcalPerServing}</b> kcal/份</span><span>蔬菜 <b>${r.vegServesPerServing}</b> 份</span><span>⏱ ${r.minutes} 分钟</span><span>${n} 人份 <b>${money(c.used)}</b></span></div>
+    <div class="stats"><span>蛋白质 <b>${r.proteinPerServing}g</b>/份</span><span><b>${r.kcalPerServing}</b> kcal/份</span><span>蔬菜 <b>${r.vegServesPerServing}</b> 份</span><span>⏱ ${r.minutes} 分钟</span><span>${n} 人份 <b>${money(c.used)}</b></span><span>整包买齐 <b>${money(c.basket)}</b></span>${r.halal ? "<span>清真</span>" : ""}</div>
     <h4>食材（${n} 人份）</h4>
     ${r.ingredients.map((l) => { const p = state.feed.products[l.productId]; return `<div class="ing">
       <div>${esc(p.zh)} ${l.main ? "<span class='tag'>主料</span>" : ""} · ${l.g * n}g<div class="pname">${esc(p.name)} ${esc(p.size || "")}</div>${dealText(p)}</div>
