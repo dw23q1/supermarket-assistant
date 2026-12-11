@@ -276,7 +276,6 @@ ol.steps li { margin-bottom: 8px; }
 .locked-card span { font-size: 13px; color: var(--text-muted); }
 .locked-card .btn { flex: none; padding: 0 24px; }
 .gap-line { display: block; width: calc(100% - 2 * var(--gutter)); margin: 12px var(--gutter) 0; padding: 10px 14px; border: 0; border-radius: var(--o-radius-m); background: var(--ok-soft); color: var(--ok); font-size: 14px; font-weight: 700; text-align: left; }
-.btn.ate { width: 100%; margin-top: 10px; }
 .logged { margin: 12px 0 0; font-size: 13px; color: var(--text-muted); }
 .logged a { color: var(--brand); }
 .onboard input { width: 100%; min-height: var(--tap); padding: 0 12px; border: 1px solid var(--line); border-radius: var(--o-radius-m); font-size: 16px; }
