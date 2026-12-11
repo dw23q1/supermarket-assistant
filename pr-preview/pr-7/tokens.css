@@ -42,6 +42,11 @@
   --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, .85), inset 0 -1px 0 rgba(30, 26, 23, .05), 0 10px 30px rgba(30, 26, 23, .16), 0 1px 3px rgba(30, 26, 23, .08);
   --glass-lens: rgba(30, 26, 23, .07);
   --ease-liquid: cubic-bezier(.3, 1.35, .5, 1); /* slight overshoot */
+  /* clear-style glass for the controls sitting on the red header */
+  --glass-tint-fill: rgba(255, 255, 255, .16);
+  --glass-tint-edge: rgba(255, 255, 255, .38);
+  --glass-tint-on: rgba(255, 255, 255, .94);
+  --glass-tint-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), inset 0 -1px 0 rgba(0, 0, 0, .08), 0 4px 12px rgba(120, 12, 6, .18);
   --tabbar-h: 62px;
   --tabbar-bottom: max(10px, calc(env(safe-area-inset-bottom) - 10px));
 }

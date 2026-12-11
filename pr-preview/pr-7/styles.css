@@ -11,18 +11,34 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 
 /* ---------- hero header */
 .hero { background: var(--brand); color: var(--text-on-brand); border-radius: 0 0 28px 28px;
-  padding: calc(env(safe-area-inset-top) + 18px) var(--gutter) 22px; }
+  padding: calc(env(safe-area-inset-top) + 16px) var(--gutter) 18px; }
 .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .store { margin: 0; font-size: 13px; opacity: .92; }
 .sample { background: var(--highlight); color: var(--text); border-radius: 6px; padding: 1px 6px; font-size: 11px; font-weight: 700; margin-left: 4px; white-space: nowrap; }
-.hero h1 { margin: 14px 0 4px; font-size: 34px; line-height: 1.15; font-weight: 900; letter-spacing: -.5px; }
+.hero h1 { margin: 12px 0 0; font-size: 34px; line-height: 1.15; font-weight: 900; letter-spacing: -.5px; }
 .hero-sub { margin: 0; font-size: 15px; opacity: .95; }
-.hero-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.hero-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+
+/* Liquid Glass style (clear variant look) for the header controls only. Over flat red there is
+   little to refract, so the effect is mostly the translucent fill, edge highlight and depth. */
+.glass { background: var(--glass-tint-fill); border: 1px solid var(--glass-tint-edge); box-shadow: var(--glass-tint-shadow);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.segment.glass { padding: 3px; }
+.segment.glass button { transition: background .3s var(--ease-liquid), color .2s, transform .2s var(--ease-out); }
+.segment.glass button.on { background: var(--glass-tint-on); color: var(--brand); box-shadow: 0 2px 8px rgba(120, 12, 6, .22), inset 0 1px 0 #fff; }
+.toggle.glass { border-width: 1px; transition: background .3s var(--ease-liquid), color .2s, transform .2s var(--ease-out); }
+.toggle.glass.on { background: var(--glass-tint-on); border-color: rgba(255, 255, 255, .9); color: var(--brand); }
+.glass button:active, .toggle.glass:active { transform: scale(.95); }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass { background: rgba(0, 0, 0, .22); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; border-color: rgba(255, 255, 255, .8); }
+  .toggle.glass.on, .segment.glass button.on { background: var(--surface); }
+}
+@media (prefers-reduced-motion: reduce) { .glass, .glass button { transition: none; } .glass button:active, .toggle.glass:active { transform: none; } }
 
 .stepper { display: flex; align-items: center; gap: 4px; background: var(--surface); color: var(--text); border-radius: var(--radius-control); padding: 3px; }
 .stepper button { width: 38px; height: 38px; border: 0; border-radius: 19px; background: var(--surface-sunken); display: grid; place-items: center; }
 .stepper button.plus { background: var(--highlight); }
-.stepper span { font-size: 14px; font-weight: 700; padding: 0 4px; min-width: 34px; text-align: center; }
+.stepper span { white-space: nowrap; font-size: 14px; font-weight: 700; padding: 0 4px; min-width: 34px; text-align: center; }
 .stepper svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 2.4; fill: none; stroke-linecap: round; }
 
 .segment { display: flex; background: rgba(0, 0, 0, .18); border-radius: var(--radius-control); padding: 3px; }
@@ -32,15 +48,11 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .toggle.on { background: var(--highlight); border-color: var(--highlight); color: var(--text); font-weight: 700; }
 
 /* ---------- cuisine + course */
-.cuisine-bar { position: sticky; top: 0; z-index: 5; background: var(--surface); padding: 14px var(--gutter) 10px; display: grid; gap: 10px; }
+.cuisine-bar { position: sticky; top: 0; z-index: 5; background: var(--surface); padding: 12px var(--gutter) 10px; }
 .chip { flex: none; min-height: 40px; padding: 0 16px; border: 0; border-radius: var(--radius-control); background: var(--surface-sunken); font-size: 14px; white-space: nowrap; }
 .chip.on { background: var(--text); color: var(--surface); font-weight: 700; }
 .chip .n { margin-left: 6px; font-size: 12px; opacity: .55; }
-.course { display: flex; align-items: baseline; justify-content: space-between; }
-.course h2 { margin: 0; font-size: 20px; font-weight: 900; }
-.course nav { display: flex; gap: 4px; }
-.course nav button { border: 0; background: none; min-height: var(--tap); padding: 0 8px; font-size: 14px; color: var(--text-muted); }
-.course nav button.on { color: var(--text); font-weight: 700; box-shadow: inset 0 -3px 0 var(--brand); }
+.chip-sep { flex: none; width: 1px; margin: 8px 2px; background: var(--line); }
 
 /* ---------- recipe cards */
 .count { color: var(--text-muted); font-size: 13px; padding: 0 var(--gutter); }
@@ -56,23 +68,22 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .badge.save { top: 8px; left: 8px; background: var(--highlight); color: var(--text); }
 .badge.mine { top: 8px; right: 8px; background: rgba(255, 255, 255, .94); color: var(--brand); font-size: 12px; }
 .card-body { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px 12px; flex: 1; }
-.card .protein { margin: 0; font-size: 12px; color: var(--text-muted); }
-.card .protein b { font-family: var(--font-num); font-size: 26px; line-height: 1; color: var(--text); margin-right: 2px; }
-.card h3 { margin: 4px 0 0; font-size: 16px; line-height: 1.3; font-weight: 900;
+.media { position: relative; }
+.card h3 { margin: 0; font-size: 16px; line-height: 1.3; font-weight: 800;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.meta { margin: 2px 0 0; font-size: 12px; color: var(--text-muted); }
-.buy { margin-top: auto; padding-top: 10px; display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; }
-.price { margin: 0; display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 4px; min-width: 0; }
-.price .now { font-size: 19px; color: var(--brand); }
-.price .unit, .price s { font-size: 12px; color: var(--text-muted); }
-.price .delta { font-size: 11px; color: var(--text-muted); width: 100%; }
-.add { flex: none; width: var(--tap); height: var(--tap); border: 0; border-radius: 14px; background: var(--brand); color: var(--text-on-brand);
-  display: grid; place-items: center; box-shadow: var(--shadow-brand); transition: transform .15s var(--ease-out), background .2s; }
+.meta { margin: 2px 0 0; font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.price { margin: auto 0 0; padding-top: 8px; display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 3px; }
+.price .now { font-size: 20px; color: var(--brand); }
+.price .unit { font-size: 12px; color: var(--text-muted); }
+.delta { margin: 2px 0 0; font-size: 11px; color: var(--text-muted); }
+/* add button: small white disc on the photo corner, red once added */
+.add { position: absolute; right: 8px; bottom: 8px; width: var(--tap); height: var(--tap); border: 0; border-radius: 50%; background: var(--surface); color: var(--text);
+  display: grid; place-items: center; box-shadow: 0 2px 8px rgba(30, 26, 23, .18); transition: transform .15s var(--ease-out), background .2s, color .2s; }
 .add:active { transform: scale(.9); }
-.add svg { width: 24px; height: 24px; stroke: currentColor; stroke-width: 2.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.add.on { background: var(--ok); box-shadow: none; }
+.add svg { width: 22px; height: 22px; stroke: currentColor; stroke-width: 2.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.add.on { background: var(--brand); color: var(--text-on-brand); }
 .add.pop { animation: pop .35s var(--ease-out); }
-.promo { display: flex; align-items: center; gap: 12px; width: calc(100% - 2 * var(--gutter)); margin: 12px var(--gutter) 0; padding: 12px 14px;
+.promo { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; width: 100%; margin: 4px 0; padding: 12px 14px;
   border: 0; border-radius: var(--radius-card); background: var(--surface); box-shadow: 0 0 0 1px var(--line); text-align: left; color: var(--text); }
 .promo-ico { flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--highlight); display: grid; place-items: center; }
 .promo svg { width: 22px; height: 22px; stroke: currentColor; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
