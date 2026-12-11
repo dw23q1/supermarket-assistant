@@ -23,11 +23,25 @@ test("正常: 2 people, 4 mains x2 = 4 meals; the 5th main is blocked", () => {
   assert.equal(withinFreeLimit(four, list(mains.slice(0, 5)), feed, 2), false);
 });
 
-test("配菜不算: a side added to 4 meals is still 4 meals and allowed", () => {
-  const four = list(mains.slice(0, 4));
-  const plusSide = [...four, ...list(sides.slice(0, 1))];
-  assert.equal(mealCount(plusSide, feed, 2), 4);
-  assert.equal(withinFreeLimit(four, plusSide, feed, 2), true);
+test("配菜算半顿: 3 mains + 2 sides = 4 meals (allowed); one more side = 4.5 (blocked)", () => {
+  const four = [...list(mains.slice(0, 3)), ...list(sides.slice(0, 2))];
+  assert.equal(mealCount(four, feed, 2), 4);
+  assert.equal(withinFreeLimit([], four, feed, 2), true);
+  const more = [...four, ...list(sides.slice(2, 3))];
+  assert.equal(mealCount(more, feed, 2), 4.5);
+  assert.equal(withinFreeLimit(four, more, feed, 2), false);
+});
+
+test("Daniel's case: 6 dishes of any kind can't all fit in 4 free meals unless 4+ are sides", () => {
+  const sixSides = list(sides.slice(0, 6));
+  assert.equal(mealCount(sixSides, feed, 2), 3);
+  const mixed = [...list(mains.slice(0, 3)), ...list(sides.slice(0, 3))];
+  assert.equal(mealCount(mixed, feed, 2), 4.5);
+});
+
+test("a side cooked for two meals counts as one meal", () => {
+  assert.equal(mealCount(list([sides[0]], 4), feed, 2), 1);
+  assert.equal(mealCount(list([sides[0]], 1), feed, 4), 0.5);
 });
 
 test("多做一顿 and rounding: servings / people, rounded, at least 1", () => {
@@ -47,7 +61,7 @@ test("到期后: a list already at 6 meals may shrink but not grow", () => {
   const six = list(mains.slice(0, 6));
   assert.equal(withinFreeLimit(six, six.slice(0, 5), feed, 2), true);
   assert.equal(withinFreeLimit(six, list(mains.slice(0, 7)), feed, 2), false);
-  assert.equal(withinFreeLimit(six, [...six, ...list(sides.slice(0, 1))], feed, 2), true);
+  assert.equal(withinFreeLimit(six, [...six, ...list(sides.slice(0, 1))], feed, 2), false);
 });
 
 test("试用: 30 days from the tap, then free again, and only once", () => {
