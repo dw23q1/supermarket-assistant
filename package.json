@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests/logic.test.mjs tests/meal-log.test.mjs && python3 -m pytest -q tests",
+    "test": "node --test tests/logic.test.mjs tests/meal-log.test.mjs tests/membership.test.mjs && python3 -m pytest -q tests",
     "generate": "python3 pipeline/generate.py",
     "demo": "python3 scripts/build_demo.py",
     "serve": "python3 -m http.server 8000 -d web"
