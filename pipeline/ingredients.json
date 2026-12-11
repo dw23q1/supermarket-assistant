@@ -1,5 +1,5 @@
 {
- "_note": "Nutrition values are per 100 g (or 100 ml) as purchased, rounded estimates in the range published by the Australian Food Composition Database (AFCD, FSANZ). Replace with exact AFCD rows before launch. 'match' keywords map a Coles product name to this ingredient; 'exclude' rejects false matches.",
+ "_note": "Nutrition values are per 100 g (or 100 ml) as purchased, rounded estimates in the range published by the Australian Food Composition Database (AFCD, FSANZ). Replace with exact AFCD rows before launch. 'match' keywords map a Coles product name to this ingredient; 'exclude' rejects false matches. 'group': 'veg' marks the Australian Dietary Guidelines vegetable group (1 serve = 75 g); potato and sweet potato count, canned legumes count as protein only.",
  "chicken_breast": {
   "zh": "鸡胸肉",
   "protein": 23,
@@ -264,7 +264,8 @@
   "exclude": [
    "frozen mix"
   ],
-  "meat": false
+  "meat": false,
+  "group": "veg"
  },
  "spinach": {
   "zh": "菠菜",
@@ -275,7 +276,8 @@
    "spinach"
   ],
   "exclude": [],
-  "meat": false
+  "meat": false,
+  "group": "veg"
  },
  "capsicum": {
   "zh": "彩椒",
@@ -286,7 +288,8 @@
   ],
   "exclude": [],
   "meat": false,
-  "each_g": 200
+  "each_g": 200,
+  "group": "veg"
  },
  "zucchini": {
   "zh": "西葫芦",
@@ -296,7 +299,8 @@
    "zucchini"
   ],
   "exclude": [],
-  "meat": false
+  "meat": false,
+  "group": "veg"
  },
  "green_beans": {
   "zh": "四季豆",
@@ -308,7 +312,8 @@
   "exclude": [
    "canned"
   ],
-  "meat": false
+  "meat": false,
+  "group": "veg"
  },
  "mushrooms": {
   "zh": "蘑菇",
@@ -318,7 +323,8 @@
    "mushrooms"
   ],
   "exclude": [],
-  "meat": false
+  "meat": false,
+  "group": "veg"
  },
  "carrot": {
   "zh": "胡萝卜",
@@ -328,7 +334,8 @@
    "carrots"
   ],
   "exclude": [],
-  "meat": false
+  "meat": false,
+  "group": "veg"
  },
  "potato": {
   "zh": "土豆",
@@ -343,7 +350,8 @@
    "sweet",
    "chips"
   ],
-  "meat": false
+  "meat": false,
+  "group": "veg"
  },
  "sweet_potato": {
   "zh": "红薯",
@@ -355,7 +363,8 @@
   "exclude": [
    "chips"
   ],
-  "meat": false
+  "meat": false,
+  "group": "veg"
  },
  "tomato_can": {
   "zh": "番茄罐头",
@@ -366,7 +375,8 @@
    "crushed tomatoes"
   ],
   "exclude": [],
-  "meat": false
+  "meat": false,
+  "group": "veg"
  },
  "tomato": {
   "zh": "番茄",
@@ -382,7 +392,8 @@
    "cherry",
    "sun dried"
   ],
-  "meat": false
+  "meat": false,
+  "group": "veg"
  },
  "frozen_peas": {
   "zh": "冷冻青豆",
@@ -393,7 +404,8 @@
    "garden peas"
   ],
   "exclude": [],
-  "meat": false
+  "meat": false,
+  "group": "veg"
  },
  "banana": {
   "zh": "香蕉",

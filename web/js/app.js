@@ -1,6 +1,8 @@
 import {
   DEAL_MODES, ALL, normalizeFilters, availableCuisines, tagName, filterRecipes, rankRecipes, shoppingList, recipeCost, marginalCost,
   encodeShare, decodeShare, mergeShortlist, completeCooking, round2, cookingTime, usedCost,
+  weekStart, localDate, logEntry, weekSummary, compareWeeks, gapSuggestions, pruneLog, isMember,
+  progressStatus, NUTRIENT_ZH,
 } from "./logic.js";
 
 // ------------------------------------------------------------ state
@@ -15,11 +17,20 @@ const state = {
   shortlist: load("shortlist", []),   // [{recipeId, servings}]
   prefs: load("prefs", {}),           // {recipeId: {stars, like: true|false, fav, cooked}}
   checked: load("checked", {}),       // {productId: true}
+  profile: load("profile", null),     // {sex: "f"|"m", weightKg: number|null}; null = not asked yet
+  member: load("member", {}),         // {trialStart: "YYYY-MM-DD", paid?}; demo gate until real payments
+  log: pruneLog(load("log", [])),     // meal log, see docs/specs/meal-log.md
+  mineTab: "log",
 };
 const persist = () => {
   save("filters", state.filters); save("shortlist", state.shortlist);
   save("prefs", state.prefs); save("checked", state.checked);
+  save("profile", state.profile); save("member", state.member); save("log", state.log);
 };
+const member = () => isMember(state.member);
+const thisWeek = () => weekSummary(state.log, state.profile || {}, weekStart(new Date()));
+/** This week's gap, only for members: the free home ranking stays as it is. */
+const homeGap = () => (member() ? thisWeek() : null);
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -114,13 +125,15 @@ function card(r) {
 function renderRecipes() {
   const all = state.feed.recipes;
   const hidden = all.filter((r) => state.prefs[r.id]?.like === false).length;
+  const gap = homeGap();
   const list = rankRecipes(filterRecipes(all, state.filters, state.prefs), state.prefs,
-    { proteinFirst: state.filters.proteinFirst, deals: state.filters.deals });
+    { proteinFirst: state.filters.proteinFirst, deals: state.filters.deals, gap });
   const avg = list.length ? list.reduce((s, r) => s + r.costPerServing, 0) / list.length : 0;
   $("#hero-sub").innerHTML = list.length
     ? `${list.length} 道菜，平均每份 <b class="num">${money(avg)}</b>` : "没有符合条件的菜";
   $("#menubar").innerHTML = menuBar();
   $("#view-recipes").innerHTML = `
+    ${gap?.lacking ? `<button class="gap-line" data-tab="favs">本周${NUTRIENT_ZH[gap.lacking]}偏少，${NUTRIENT_ZH[gap.lacking]}多的菜排前面了 ›</button>` : ""}
     ${hidden ? `<div class="count">已隐藏不喜欢的 ${hidden} 道 · <a href="#" data-unhide>恢复</a></div>` : ""}
     <button class="promo" data-tab="week"><span class="promo-ico">${ICON.calendar}</span>
       <span class="promo-text"><b>一次买齐一周的菜</b><span>7 天计划和合并清单，会员功能</span></span><span class="promo-lock">${ICON.lock}</span></button>
@@ -144,11 +157,90 @@ function menuBar() {
     <span class="mtotal"><span class="num">${money(l.total)}</span><small>整包买齐</small></span></button>`;
 }
 
+const STATUS_ZH = { ok: "达标", near: "接近", low: "偏少" };
+const WEEKDAY = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+const fmt1 = (x) => (Math.round(x * 10) / 10).toString();
+
+function bar(label, value, target, unit, p) {
+  const st = progressStatus(p);
+  return `<div class="bar ${st}"><div class="bar-top"><b>${label}</b><span><b class="num">${fmt1(value)}</b> / ${fmt1(target)} ${unit} · ${STATUS_ZH[st]}</span></div>
+    <div class="bar-track"><i style="width:${Math.min(100, p * 100)}%"></i></div></div>`;
+}
+
+function renderLog() {
+  const s = thisWeek();
+  const pf = state.profile || {};
+  const who = `按${pf.sex === "m" ? "男" : "女"}${pf.weightKg ? ` · ${pf.weightKg} kg` : ""}计算 · <a href="#" data-profile>修改</a>`;
+  if (!member()) {
+    return `<div class="locked"><div class="locked-blur" aria-hidden="true">${bar("蛋白质", 24, 15.3, "g", 1)}${bar("蔬菜", 1.1, 1.7, "份", 0.65)}</div>
+      <div class="locked-card">${ICON.lock}<b>${s.meals ? `你这周已经记了 ${s.meals} 顿` : "看看你这周吃得够不够均衡"}</b>
+      <span>开通会员，看每顿的蛋白质和蔬菜够不够、缺什么、比上周进步多少。</span>
+      <button class="btn primary" data-tab="week">了解会员</button></div></div>`;
+  }
+  const end = new Date(`${s.start}T12:00:00`); end.setDate(end.getDate() + 6);
+  const range = `${s.start.slice(5).replace("-", "/")}–${localDate(end).slice(5).replace("-", "/")}`;
+  if (!s.meals) {
+    return `<p class="mine-note">本周 ${range} · ${who}</p>
+      <div class="empty"><b>本周还没有记录</b>做完一道菜点「做好了」，或在菜的详情里点「我吃过这道」，就会记在这里。</div>${logFoot()}`;
+  }
+  const cmp = compareWeeks(state.log, pf);
+  const cmpLine = cmp ? [["veg", "份", cmp.veg], ["protein", " g", cmp.protein]].filter(([, , d]) => Math.abs(d) >= 0.1)
+    .map(([k, u, d]) => `${NUTRIENT_ZH[k]}比上周每顿${d > 0 ? "多" : "少"} ${fmt1(Math.abs(d))}${u}`).join("，") : "";
+  const sug = gapSuggestions(filterRecipes(state.feed.recipes, state.filters, state.prefs), s);
+  const days = {};
+  for (const e of s.entries) (days[e.date] ||= []).push(e);
+  return `<p class="mine-note">本周 ${range} · ${who}</p>
+    <div class="log-sum"><b>本周在家做了 <span class="num">${s.meals}</span> 顿</b>
+      <span>平均每顿蛋白质 ${fmt1(s.avg.protein)} g · 蔬菜 ${fmt1(s.avg.veg)} 份 · ${Math.round(s.avg.kcal)} kcal</span>
+      ${cmpLine ? `<span class="cmp">${cmpLine}</span>` : ""}</div>
+    <div class="bars">${bar("蛋白质", s.avg.protein, s.targets.protein, "g", s.progress.protein)}
+      ${bar("蔬菜", s.avg.veg, s.targets.veg, "份", s.progress.veg)}
+      <div class="bar-kcal"><b>能量</b><span><b class="num">${Math.round(s.avg.kcal)}</b> kcal / 顿</span></div></div>
+    <div class="suggest">${s.lacking
+      ? `<b>下一顿多吃点${NUTRIENT_ZH[s.lacking]}</b><span>今天${NUTRIENT_ZH[s.lacking]}最多的菜：</span><div class="list grid">${sug.map(card).join("")}</div>`
+      : `<b>本周很均衡 👍</b><span>蛋白质和蔬菜都达到了每顿参考量。</span>`}</div>
+    <h3 class="log-h">吃过的菜</h3>
+    ${Object.entries(days).reverse().map(([d, es]) => `<div class="log-day"><small>${d.slice(5).replace("-", "/")} ${WEEKDAY[new Date(`${d}T12:00:00`).getDay()]}</small>
+      ${es.map((e) => `<div class="entry"><span>${e.emoji} ${esc(e.zh)}<small class="pname">蛋白质 ${fmt1(e.protein * e.servings)} g · 蔬菜 ${fmt1(e.veg * e.servings)} 份</small></span>
+        <select data-logserv="${esc(e.id)}" aria-label="我吃的份数">${[0.5, 1, 1.5, 2].map((v) => `<option value="${v}" ${e.servings === v ? "selected" : ""}>${v} 份</option>`).join("")}</select>
+        <button class="btn sm" data-logdel="${esc(e.id)}" aria-label="删除 ${esc(e.zh)}">删除</button></div>`).join("")}</div>`).join("")}
+    ${logFoot()}`;
+}
+
+function logFoot() {
+  return `<p class="note log-foot">只统计在这里记录的饭，不含早餐、外卖和零食。每顿参考量 = 每日参考 ÷ 3（我们的简化）。蛋白质每日参考：女 0.75、男 0.84 g/kg 体重（没填体重用 46 / 64 g）；蔬菜每日：女 5 份、男 6 份，1 份约 75 g。来源：NHMRC《Nutrient Reference Values》和《Australian Dietary Guidelines》（eatforhealth.gov.au），适用于 19–70 岁成人。营养值为估算。</p>`;
+}
+
+function addToLog(id, servings = 1) {
+  const e = logEntry(recipeById(id), servings, new Date());
+  state.log = pruneLog([...state.log, e]); persist();
+  return e;
+}
+
+function openProfile(first = false) {
+  const pf = state.profile || {};
+  showSheet(`<div class="panel onboard">
+    ${first ? "" : '<button class="close" data-close aria-label="关闭">✕</button>'}
+    <h2>${first ? "欢迎来到超市助手" : "修改我的资料"}</h2>
+    <p class="sub">用来算你每顿需要多少蛋白质和蔬菜。只存在这台手机上，不上传。</p>
+    <h4>性别</h4>
+    <div class="actions"><button class="btn ${pf.sex === "f" ? "primary" : ""}" data-sex="f">女</button><button class="btn ${pf.sex === "m" ? "primary" : ""}" data-sex="m">男</button></div>
+    <h4>体重（kg，可不填）</h4>
+    <input id="weight" type="number" inputmode="decimal" min="25" max="250" placeholder="例如 60" value="${pf.weightKg ?? ""}">
+    <div class="actions" style="margin-top:18px"><button class="btn primary" data-saveprofile ${pf.sex ? "" : "disabled"}>${first ? "开始" : "保存"}</button></div>
+    ${first ? '<p class="note">新用户免费试用会员 30 天。</p>' : ""}
+  </div>`);
+  openProfile.sex = pf.sex;
+}
+
 function renderFavs() {
   const favs = state.feed.recipes.filter((r) => state.prefs[r.id]?.fav);
-  $("#view-favs").innerHTML = `<div class="page-head"><h1>我的收藏</h1><p>收藏的菜会在今日推荐里排得更靠前。</p></div>` + (favs.length
-    ? `<div class="list grid">${favs.map(card).join("")}</div>`
-    : `<div class="empty"><b>还没有收藏</b>做完一道菜后点「收藏」，它会出现在这里。</div>`);
+  const seg = (id, label) => `<button class="${state.mineTab === id ? "on" : ""}" aria-pressed="${state.mineTab === id}" data-mine="${id}">${label}</button>`;
+  const body = state.mineTab === "log" ? renderLog()
+    : favs.length ? `<p class="mine-note">收藏的菜会在今日推荐里排得更靠前。</p><div class="list grid">${favs.map(card).join("")}</div>`
+      : `<div class="empty"><b>还没有收藏</b>做完一道菜后点「收藏」，它会出现在这里。</div>`;
+  $("#view-favs").innerHTML = `<div class="page-head"><h1>我的</h1></div>
+    <div class="mine-seg" role="group" aria-label="我的">${seg("log", "日志")}${seg("favs", "收藏")}</div>${body}`;
 }
 
 // ------------------------------------------------------------ shortlist
@@ -212,7 +304,7 @@ function openDetail(id) {
     <button class="close" data-close aria-label="关闭">✕</button>
     ${r.image ? `<img class="detail-img" src="${esc(r.image)}" alt="${esc(r.zh)}"><p class="img-note">图片为示意${r.imageCredit ? ` · <a href="${esc(r.imageCredit)}" target="_blank" rel="noopener">图片来自 Unsplash</a>` : ""}</p>` : ""}
     <h2>${r.image ? "" : r.emoji + " "}${esc(r.zh)}</h2>
-    <div class="stats"><span>蛋白质 <b>${r.proteinPerServing}g</b>/份</span><span><b>${r.kcalPerServing}</b> kcal/份</span><span>⏱ ${r.minutes} 分钟</span><span>${n} 人份 <b>${money(c.used)}</b></span></div>
+    <div class="stats"><span>蛋白质 <b>${r.proteinPerServing}g</b>/份</span><span><b>${r.kcalPerServing}</b> kcal/份</span><span>蔬菜 <b>${r.vegServesPerServing}</b> 份</span><span>⏱ ${r.minutes} 分钟</span><span>${n} 人份 <b>${money(c.used)}</b></span></div>
     <h4>食材（${n} 人份）</h4>
     ${r.ingredients.map((l) => { const p = state.feed.products[l.productId]; return `<div class="ing">
       <div>${esc(p.zh)} ${l.main ? "<span class='tag'>主料</span>" : ""} · ${l.g * n}g<div class="pname">${esc(p.name)} ${esc(p.size || "")}</div>${dealText(p)}</div>
@@ -224,6 +316,7 @@ function openDetail(id) {
       <button class="btn ${added ? "added" : "primary"}" data-add="${r.id}">${added ? "✓ 已在清单" : "＋ 加入清单"}</button>
       <button class="btn" data-cook="${r.id}">开始烹饪</button>
     </div>
+    <button class="btn ate" data-ate="${r.id}">我吃过这道（记 1 份）</button>
     <p class="note">营养数据为估算值，参考澳洲食物成分数据库（AFCD, FSANZ）。</p>
   </div>`);
 }
@@ -271,7 +364,8 @@ function openRating(id) {
     <div class="actions" style="margin-top:10px">
       <button class="btn ${p.fav ? "added" : ""}" data-fav="${id}">${p.fav ? "❤️ 已收藏" : "🤍 收藏"}</button>
       <button class="btn primary" data-close>完成</button>
-    </div></div>`;
+    </div>
+    ${openRating.logged ? `<p class="logged">已记入本周日志 · <a href="#" data-undolog>撤销</a></p>` : ""}</div>`;
   s.hidden = false;
 }
 
@@ -330,10 +424,28 @@ function checkIncomingShare() {
 }
 
 document.addEventListener("click", (e) => {
-  const t = e.target.closest("[data-open],[data-add],[data-cook],[data-step],[data-done],[data-star],[data-like],[data-fav],[data-close],[data-share],[data-clear],[data-es],[data-unhide],[data-tab],[data-import]");
+  const t = e.target.closest("[data-mine],[data-ate],[data-logdel],[data-undolog],[data-profile],[data-sex],[data-saveprofile],[data-open],[data-add],[data-cook],[data-step],[data-done],[data-star],[data-like],[data-fav],[data-close],[data-share],[data-clear],[data-es],[data-unhide],[data-tab],[data-import]");
   if (!t) { if (e.target.id === "sheet") closeSheet(); return; }
   const d = t.dataset;
-  if (d.tab) { state.tab = d.tab; render(); window.scrollTo(0, 0); }
+  if (d.tab) { state.tab = d.tab; if (d.tab === "favs" && t.classList.contains("gap-line")) state.mineTab = "log"; closeSheet(); render(); window.scrollTo(0, 0); }
+  else if (d.mine) { state.mineTab = d.mine; render(); }
+  else if (d.ate) { addToLog(d.ate); closeSheet(); toast("已记入本周日志"); render(); }
+  else if (d.logdel) { state.log = state.log.filter((x) => x.id !== d.logdel); persist(); render(); }
+  else if (d.undolog !== undefined) {
+    e.preventDefault();
+    state.log = state.log.filter((x) => x.id !== openRating.logged); openRating.logged = null; persist();
+    toast("已撤销"); openRating(openRating.counted);
+  } else if (d.profile !== undefined) { e.preventDefault(); openProfile(false); }
+  else if (d.sex) {
+    openProfile.sex = d.sex;
+    document.querySelectorAll("[data-sex]").forEach((b) => b.classList.toggle("primary", b.dataset.sex === d.sex));
+    $("[data-saveprofile]").disabled = false;
+  } else if (d.saveprofile !== undefined) {
+    const w = Number($("#weight").value);
+    state.profile = { sex: openProfile.sex, weightKg: w >= 25 && w <= 250 ? Math.round(w * 10) / 10 : null };
+    if (!state.member.trialStart) state.member.trialStart = localDate();
+    persist(); closeSheet(); render(); checkIncomingShare();
+  }
   else if (d.open) openDetail(d.open);
   else if (d.add) { toggleShortlist(d.add); if (!$("#sheet").hidden) openDetail(d.add); }
   else if (d.cook) startCooking(d.cook, 0);
@@ -342,7 +454,7 @@ document.addEventListener("click", (e) => {
     const r = completeCooking(state.shortlist, state.checked, d.done, state.feed);
     const wasListed = r.shortlist.length < state.shortlist.length;
     state.shortlist = r.shortlist; state.checked = r.checked; persist();
-    openRating.counted = null; openRating(d.done);
+    openRating.counted = null; openRating.logged = addToLog(d.done).id; openRating(d.done);
     if (wasListed) toast("这道菜已完成，已从清单移除");
   } else if (d.import !== undefined) {
     const r = mergeShortlist(state.shortlist, checkIncomingShare.pending || [], state.feed);
@@ -376,6 +488,8 @@ document.addEventListener("click", (e) => {
 });
 
 document.addEventListener("change", (e) => {
+  const ls = e.target.dataset?.logserv;
+  if (ls) { const row = state.log.find((x) => x.id === ls); if (row) row.servings = Number(e.target.value); persist(); render(); return; }
   const id = e.target.dataset?.check; if (!id) return;
   if (e.target.checked) state.checked[id] = true; else delete state.checked[id];
   persist(); renderShortlist();
@@ -406,7 +520,7 @@ async function init() {
   // Drop shortlist entries whose recipe is not in today's feed.
   state.shortlist = state.shortlist.filter((e) => recipeById(e.recipeId));
   persist(); render();
-  checkIncomingShare();
+  if (!state.profile) openProfile(true); else checkIncomingShare();
   window.addEventListener("hashchange", checkIncomingShare);
 }
 

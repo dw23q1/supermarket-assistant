@@ -29,6 +29,7 @@ PIPE = ROOT / "pipeline"
 REAL_DEAL_THRESHOLD = 0.90  # unit price must be at least 10% under its usual price
 MIN_HISTORY_POINTS = 4      # weeks of regular-price history needed to judge a deal
 HISTORY_WINDOW = 12         # weeks considered when computing the usual price
+VEG_SERVE_G = 75              # Australian Dietary Guidelines: 1 serve of vegetables is about 75 g
 
 
 # ---------------------------------------------------------------- loading
@@ -138,6 +139,7 @@ def build_recipe(tpl, chosen, ingredients, stock=None):
 
     protein = sum(ingredients[l["key"]]["protein"] * l["g"] / 100 for l in lines)
     kcal = sum(ingredients[l["key"]]["kcal"] * l["g"] / 100 for l in lines)
+    veg_g = sum(l["g"] for l in lines if ingredients[l["key"]].get("group") == "veg")
     cost = sum(portion_cost(chosen[l["key"]], l["g"]) for l in lines)
     usual = sum(usual_portion_cost(chosen[l["key"]], l["g"]) for l in lines)
     mains = [l for l in lines if l["main"]]
@@ -150,6 +152,7 @@ def build_recipe(tpl, chosen, ingredients, stock=None):
         "ingredients": lines, "pantry": tpl.get("pantry", []),
         "steps": tpl["steps"],
         "proteinPerServing": round(protein, 1), "kcalPerServing": round(kcal),
+        "vegServesPerServing": round(veg_g / VEG_SERVE_G, 1),
         "costPerServing": round(cost, 2), "usualCostPerServing": round(usual, 2),
         "savingsPct": round(savings_pct),
         "halal": not any(ingredients[l["key"]].get("pork") for l in lines),

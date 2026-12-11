@@ -132,3 +132,15 @@ def test_every_recipe_has_an_image_prompt_and_request_is_landscape_webp():
     body = gi.build_request("m", gi.prompt_for(ids[0], prompts), "medium")
     assert body["size"] == "1536x1024" and body["output_format"] == "webp"
     assert body["prompt"].startswith(prompts["prefix"])
+
+
+def test_veg_serves_count_only_the_vegetable_group():
+    # 1 serve = 75 g (Australian Dietary Guidelines). Tuna pasta: tomato can 150 g + spinach 40 g = 190 g = 2.5 serves.
+    feed = json.loads((ROOT / "web" / "data" / "today.json").read_text(encoding="utf-8"))
+    by_id = {r["id"]: r for r in feed["recipes"]}
+    tuna = by_id["tuna-pasta"]
+    veg_g = sum(l["g"] for l in tuna["ingredients"] if ING[l["key"]].get("group") == "veg")
+    assert veg_g == 190
+    assert tuna["vegServesPerServing"] == 2.5
+    assert ING["chickpeas_can"].get("group") is None  # legumes count as protein only
+    assert all("vegServesPerServing" in r for r in feed["recipes"])
