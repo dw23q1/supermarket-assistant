@@ -13,11 +13,12 @@
   --motion-press: .97;         /* button scale while pressed */
   --motion-stagger-total: 100ms; /* sum of delays in a staggered list (item 200ms + this <= 300ms) */
   --motion-swipe-close: 80px;  /* drag a sheet down this far to close it */
+  --motion-dialog-scale: .94;  /* centred dialogs grow from this size while fading in */
 }
 
 /* Reduce Motion: no movement or scaling, fades only (motion.js swaps slides for fades too). */
 @media (prefers-reduced-motion: reduce) {
-  :root { --motion-rise: 0px; --motion-step: 0px; --motion-press: 1; }
+  :root { --motion-rise: 0px; --motion-step: 0px; --motion-press: 1; --motion-dialog-scale: 1; }
 }
 
 /* ---------- press feedback */

@@ -286,7 +286,7 @@ function renderLog() {
   const range = `${s.start.slice(5).replace("-", "/")}–${localDate(end).slice(5).replace("-", "/")}`;
   if (!s.meals) {
     return `<p class="mine-note">本周 ${range} · ${who}</p>
-      <div class="empty"><b>本周还没有记录</b>做完一道菜点「做好了」，或在菜的详情里点「我吃过这道」，就会记在这里。</div>${logFoot()}`;
+      <div class="empty"><b>本周还没有记录</b>照着教程做完一道菜点「做好了」，就会记在这里。</div>${logFoot()}`;
   }
   const cmp = compareWeeks(state.log, pf);
   const cmpLine = cmp ? [["veg", "份", cmp.veg], ["protein", " g", cmp.protein]].filter(([, , d]) => Math.abs(d) >= 0.1)
@@ -324,9 +324,10 @@ function addToLog(id, servings = 1) {
 
 function openProfile(first = false) {
   const pf = state.profile || {};
-  showSheet(`<div class="panel onboard">
+  // Centred dialog, not a bottom sheet (Daniel 2026-12-11). First run can't be dismissed without choosing.
+  showDialog(`<div class="dialog onboard" role="dialog" aria-modal="true" aria-labelledby="onboard-title" ${first ? 'data-required' : ""}>
     ${first ? "" : '<button class="close" data-close aria-label="关闭">✕</button>'}
-    <h2>${first ? "欢迎来到超市助手" : "修改我的资料"}</h2>
+    <h2 id="onboard-title">${first ? "欢迎来到超市助手" : "修改我的资料"}</h2>
     <p class="sub">用来算你每顿需要多少蛋白质和蔬菜。只存在这台手机上，不上传。</p>
     <h4>性别</h4>
     <div class="actions"><button class="btn ${pf.sex === "f" ? "primary" : ""}" data-sex="f">女</button><button class="btn ${pf.sex === "m" ? "primary" : ""}" data-sex="m">男</button></div>
@@ -340,11 +341,19 @@ function openProfile(first = false) {
 function renderFavs() {
   const favs = state.feed.recipes.filter((r) => state.prefs[r.id]?.fav);
   // 我的 = 会员状态 → 我的收藏 → 烹饪记录 (Daniel 2026-12-11).
-  $("#view-favs").innerHTML = `<div class="page-head"><h1>我的</h1></div>${memberCard()}
-    <h2 class="mine-h">我的收藏 <small>收藏的菜在今日推荐里排得更靠前</small></h2>
-    ${favs.length ? `<div class="list row">${favs.map(card).join("")}</div>`
-      : `<p class="mine-empty">还没有收藏。做完一道菜后点「收藏」，它会出现在这里。</p>`}
-    <h2 class="mine-h" id="cook-log">烹饪记录</h2>${renderLog()}`;
+  // Three sections with the same gap between them and the same inner rhythm (see .mypage in styles.css).
+  $("#view-favs").innerHTML = `<div class="page-head"><h1>我的</h1></div>
+    <div class="mypage">
+      <section class="mypage-sec" aria-label="会员状态">${memberCard()}</section>
+      <section class="mypage-sec" aria-labelledby="favs-h">
+        <h2 class="mine-h" id="favs-h">我的收藏${favs.length ? ` <span class="num">${favs.length}</span>` : ""}<small>收藏的菜在今日推荐里排得更靠前</small></h2>
+        ${favs.length ? `<div class="list row">${favs.map(card).join("")}</div>`
+          : `<p class="mine-empty">还没有收藏。在菜的详情里点 🤍，或做完一道菜后点「收藏」。</p>`}
+      </section>
+      <section class="mypage-sec" id="cook-log" aria-labelledby="log-h">
+        <h2 class="mine-h" id="log-h">烹饪记录</h2>${renderLog()}
+      </section>
+    </div>`;
 }
 
 // ------------------------------------------------------------ shortlist
@@ -405,6 +414,7 @@ function openDetail(id) {
   const n = state.filters.servings;
   const c = recipeCost(r, n, state.feed);
   const added = inShortlist(id);
+  const fav = !!state.prefs[id]?.fav;
   showSheet(`<div class="panel">
     <button class="close" data-close aria-label="关闭">✕</button>
     ${r.image ? `<img class="detail-img" src="${esc(r.image)}" alt="${esc(r.zh)}"${imgReady(r.image)}><p class="img-note">图片为示意${r.imageCredit ? ` · <a href="${esc(r.imageCredit)}" target="_blank" rel="noopener">图片来自 Unsplash</a>` : ""}</p>` : ""}
@@ -420,8 +430,8 @@ function openDetail(id) {
     <div class="actions" style="margin-top:18px">
       <button class="btn ${added ? "added" : "primary"}" data-add="${r.id}">${added ? "✓ 已在清单" : "＋ 加入清单"}</button>
       <button class="btn" data-cook="${r.id}">开始烹饪</button>
+      <button class="btn icon ${fav ? "added" : ""}" data-fav="${r.id}" data-from="detail" aria-pressed="${fav}" aria-label="${fav ? "取消收藏" : "收藏"}">${fav ? "❤️" : "🤍"}</button>
     </div>
-    <button class="btn ate" data-ate="${r.id}">我吃过这道（记 1 份）</button>
     <p class="note">营养数据为估算值，参考澳洲食物成分数据库（AFCD, FSANZ）。</p>
   </div>`);
 }
@@ -456,12 +466,13 @@ function setSheet(html, kind = "panel") {
     s.replaceChildren(scrim, box); s.hidden = false;
     motion.backdropIn(scrim);
   }
-  s.className = kind === "page" ? "sheet cook-wrap" : "sheet";
+  s.className = kind === "page" ? "sheet cook-wrap" : kind === "dialog" ? "sheet dialog-wrap" : "sheet";
   sheetKind = kind;
   motion.enter(box, kind);
   return box;
 }
 const showSheet = (html) => setSheet(html, "panel");
+const showDialog = (html) => setSheet(html, "dialog");
 function closeSheet() {
   const s = $("#sheet");
   if (s.hidden) return Promise.resolve();
@@ -582,8 +593,11 @@ function checkIncomingShare() {
 }
 
 document.addEventListener("click", (e) => {
-  const t = e.target.closest("[data-ate],[data-logdel],[data-undolog],[data-profile],[data-sex],[data-saveprofile],[data-open],[data-add],[data-cook],[data-step],[data-done],[data-star],[data-like],[data-fav],[data-close],[data-share],[data-clear],[data-es],[data-unhide],[data-tab],[data-import],[data-paywall],[data-trial],[data-buy],[data-pay],[data-cancel-member]");
-  if (!t) { if (e.target.id === "sheet" || e.target.classList.contains("scrim")) closeSheet(); return; }
+  const t = e.target.closest("[data-logdel],[data-undolog],[data-profile],[data-sex],[data-saveprofile],[data-open],[data-add],[data-cook],[data-step],[data-done],[data-star],[data-like],[data-fav],[data-close],[data-share],[data-clear],[data-es],[data-unhide],[data-tab],[data-import],[data-paywall],[data-trial],[data-buy],[data-pay],[data-cancel-member]");
+  if (!t) {
+    if ((e.target.id === "sheet" || e.target.classList.contains("scrim")) && !$("#sheet [data-required]")) closeSheet();
+    return;
+  }
   const d = t.dataset;
   if (d.tab) {
     const changed = d.tab !== state.tab;
@@ -596,7 +610,6 @@ document.addEventListener("click", (e) => {
   else if (d.buy !== undefined) openCheckout();
   else if (d.pay !== undefined) { state.member = purchaseMonthly(state.member); unlocked("已开通会员"); }
   else if (d.cancelMember !== undefined) { state.member = cancelMembership(state.member); persist(); render(); toast("已回到免费版"); }
-  else if (d.ate) { addToLog(d.ate); closeSheet(); toast("已记入烹饪记录"); render(); }
   else if (d.logdel) { state.log = state.log.filter((x) => x.id !== d.logdel); persist(); render(); }
   else if (d.undolog !== undefined) {
     e.preventDefault();
@@ -650,8 +663,11 @@ document.addEventListener("click", (e) => {
     if (p.like === false) p.fav = false;
     persist(); openRating(d.like);
   } else if (d.fav) {
-    const p = state.prefs[d.fav]; p.fav = !p.fav; if (p.fav && p.like === false) p.like = undefined;
-    persist(); openRating(d.fav);
+    // One store for every 收藏 button (state.prefs[id].fav); 我的收藏 reads the same store on render.
+    const p = (state.prefs[d.fav] ||= {}); p.fav = !p.fav; if (p.fav && p.like === false) p.like = undefined;
+    persist(); toast(p.fav ? "已收藏，在「我的」里能找到" : "已取消收藏");
+    if (d.from === "detail") openDetail(d.fav); else openRating(d.fav);
+    render();
   } else if (d.close !== undefined) { closeSheet(); render(); }
   else if (d.share !== undefined) share(t);
   else if (d.clear !== undefined) { state.shortlist = []; state.checked = {}; persist(); render(); }

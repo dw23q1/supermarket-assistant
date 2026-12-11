@@ -78,16 +78,24 @@ export function pop(el) {
 
 // ------------------------------------------------------------ sheets and pages
 // kind "panel": bottom sheet, slides up / down. kind "page": full screen, slides in from / out to the right.
+// kind "dialog": centred card, fades in while growing slightly (fade only with Reduce Motion).
 const OFF = { panel: "translateY(100%)", page: "translateX(100%)" };
+const dialogFrames = (enter) => {
+  const s = num("--motion-dialog-scale") || 1;
+  const small = { opacity: 0, transform: `scale(${s})` }, full = { opacity: 1, transform: "none" };
+  return enter ? [small, full] : [full, small];
+};
 
 export function backdropIn(sheet) { cancel(sheet); return run(sheet, FADE_IN, { speed: "base" }); }
 export function backdropOut(sheet) { return run(sheet, FADE_OUT, { speed: "base", exit: true, keep: true }); }
 
 export function enter(box, kind) {
+  if (kind === "dialog") return run(box, dialogFrames(true), { speed: "base" });
   return run(box, slide(OFF[kind], "none") || FADE_IN, { speed: "slow" });
 }
 
 export function leave(box, kind) {
+  if (kind === "dialog") return run(box, dialogFrames(false), { speed: "fast", exit: true, keep: true });
   const from = box.style.transform || "none"; // may be mid-drag
   return run(box, slide(from, OFF[kind]) || FADE_OUT, { speed: "base", exit: true, keep: true });
 }
