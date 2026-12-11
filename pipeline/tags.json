@@ -1,0 +1,16 @@
+{
+  "_note": "Display names and order for recipe tags. Add a cuisine or course here, then use its id in recipes_library.json. Every recipe has one cuisine and at least one course.",
+  "cuisines": [
+    {"id": "chinese", "zh": "中餐"},
+    {"id": "korean", "zh": "韩餐"},
+    {"id": "vietnamese", "zh": "越南菜"},
+    {"id": "japanese", "zh": "日料"},
+    {"id": "thai", "zh": "泰餐"},
+    {"id": "indian", "zh": "印度菜"},
+    {"id": "western", "zh": "西餐"}
+  ],
+  "courses": [
+    {"id": "main", "zh": "主食"},
+    {"id": "side", "zh": "配菜"}
+  ]
+}

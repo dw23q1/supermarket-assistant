@@ -98,3 +98,49 @@ def test_normalise_handles_snake_case_dollars_and_bad_rows():
     assert q["wasPrice"] is None and q["isOnSpecial"] is False
     assert sources.normalise({"name": "No price"})[0] is None
     assert sources.normalise({"price": "2"})[0] is None
+
+
+def test_check_tags_rejects_unknown_or_missing_tags():
+    import pytest
+    tags = {"cuisines": [{"id": "chinese", "zh": "中餐"}], "courses": [{"id": "main", "zh": "主食"}]}
+    g.check_tags([{"id": "ok", "cuisine": "chinese", "courses": ["main"], "minutes": 20, "activeMinutes": 10}], tags)
+    with pytest.raises(ValueError):
+        g.check_tags([{"id": "x", "cuisine": "chinese", "courses": ["main"], "minutes": 20, "activeMinutes": 30}], tags)
+    with pytest.raises(ValueError):
+        g.check_tags([{"id": "x", "cuisine": "klingon", "courses": ["main"]}], tags)
+    with pytest.raises(ValueError):
+        g.check_tags([{"id": "x", "cuisine": "chinese", "courses": []}], tags)
+
+
+def test_recipe_image_is_relative_path_when_file_exists(tmp_path, monkeypatch):
+    monkeypatch.setattr(g, "IMAGE_DIR", tmp_path)
+    stock = {"base": "https://img/", "params": "?w=1", "images": {"tuna-pasta": {"photo": "p1", "page": "https://page"}}}
+    assert g.recipe_image("tuna-pasta") == (None, None)
+    assert g.recipe_image("tuna-pasta", stock) == ("https://img/p1?w=1", "https://page"), "stock photo as fallback"
+    (tmp_path / "tuna-pasta.jpg").write_bytes(b"x")
+    assert g.recipe_image("tuna-pasta", stock) == ("images/tuna-pasta.jpg", None), "own image wins"
+    (tmp_path / "tuna-pasta.webp").write_bytes(b"x")
+    assert g.recipe_image("tuna-pasta")[0] == "images/tuna-pasta.webp", "webp preferred"
+
+
+def test_every_recipe_has_an_image_prompt_and_request_is_landscape_webp():
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+    import generate_images as gi
+    prompts = json.loads(gi.PROMPTS.read_text(encoding="utf-8"))
+    ids = [r["id"] for r in json.loads(gi.LIBRARY.read_text(encoding="utf-8"))["recipes"]]
+    assert set(ids) <= set(prompts["dishes"])
+    body = gi.build_request("m", gi.prompt_for(ids[0], prompts), "medium")
+    assert body["size"] == "1536x1024" and body["output_format"] == "webp"
+    assert body["prompt"].startswith(prompts["prefix"])
+
+
+def test_veg_serves_count_only_the_vegetable_group():
+    # 1 serve = 75 g (Australian Dietary Guidelines). Tuna pasta: tomato can 150 g + spinach 40 g = 190 g = 2.5 serves.
+    feed = json.loads((ROOT / "web" / "data" / "today.json").read_text(encoding="utf-8"))
+    by_id = {r["id"]: r for r in feed["recipes"]}
+    tuna = by_id["tuna-pasta"]
+    veg_g = sum(l["g"] for l in tuna["ingredients"] if ING[l["key"]].get("group") == "veg")
+    assert veg_g == 190
+    assert tuna["vegServesPerServing"] == 2.5
+    assert ING["chickpeas_can"].get("group") is None  # legumes count as protein only
+    assert all("vegServesPerServing" in r for r in feed["recipes"])

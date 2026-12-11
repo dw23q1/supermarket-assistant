@@ -29,6 +29,7 @@ PIPE = ROOT / "pipeline"
 REAL_DEAL_THRESHOLD = 0.90  # unit price must be at least 10% under its usual price
 MIN_HISTORY_POINTS = 4      # weeks of regular-price history needed to judge a deal
 HISTORY_WINDOW = 12         # weeks considered when computing the usual price
+VEG_SERVE_G = 75              # Australian Dietary Guidelines: 1 serve of vegetables is about 75 g
 
 
 # ---------------------------------------------------------------- loading
@@ -127,7 +128,7 @@ def usual_portion_cost(product: dict, grams: float) -> float:
     return usual * grams / 1000
 
 
-def build_recipe(tpl, chosen, ingredients):
+def build_recipe(tpl, chosen, ingredients, stock=None):
     lines = []
     for item in tpl["ingredients"]:
         prod = chosen.get(item["key"])
@@ -138,6 +139,7 @@ def build_recipe(tpl, chosen, ingredients):
 
     protein = sum(ingredients[l["key"]]["protein"] * l["g"] / 100 for l in lines)
     kcal = sum(ingredients[l["key"]]["kcal"] * l["g"] / 100 for l in lines)
+    veg_g = sum(l["g"] for l in lines if ingredients[l["key"]].get("group") == "veg")
     cost = sum(portion_cost(chosen[l["key"]], l["g"]) for l in lines)
     usual = sum(usual_portion_cost(chosen[l["key"]], l["g"]) for l in lines)
     mains = [l for l in lines if l["main"]]
@@ -146,9 +148,11 @@ def build_recipe(tpl, chosen, ingredients):
     savings_pct = max(0.0, (usual - cost) / usual * 100) if usual else 0.0
     recipe = {
         "id": tpl["id"], "zh": tpl["zh"], "en": tpl["en"], "emoji": tpl.get("emoji", "🍽️"),
-        "minutes": tpl["minutes"], "ingredients": lines, "pantry": tpl.get("pantry", []),
+        "minutes": tpl["minutes"], "activeMinutes": tpl["activeMinutes"], "cuisine": tpl["cuisine"], "courses": list(tpl["courses"]),
+        "ingredients": lines, "pantry": tpl.get("pantry", []),
         "steps": tpl["steps"],
         "proteinPerServing": round(protein, 1), "kcalPerServing": round(kcal),
+        "vegServesPerServing": round(veg_g / VEG_SERVE_G, 1),
         "costPerServing": round(cost, 2), "usualCostPerServing": round(usual, 2),
         "savingsPct": round(savings_pct),
         "halal": not any(ingredients[l["key"]].get("pork") for l in lines),
@@ -157,10 +161,41 @@ def build_recipe(tpl, chosen, ingredients):
         "realDealCount": sum(1 for l in lines if real(l)),
         "mainRealDealCount": sum(1 for l in mains if real(l)),
     }
+    recipe["image"], recipe["imageCredit"] = recipe_image(tpl["id"], stock)
     # Same base ranking for every user: savings first, then protein density.
     recipe["score"] = round(savings_pct + 8 * recipe["mainRealDealCount"]
                             + protein / max(kcal, 1) * 100, 2)
     return recipe, None
+
+
+IMAGE_DIR = ROOT / "web" / "images"
+
+
+STOCK = PIPE / "stock_images.json"
+
+
+def recipe_image(recipe_id: str, stock: dict | None = None):
+    """(image, credit page) for a dish: our own file in web/images/ first, then a free stock photo, else (None, None)."""
+    for ext in ("webp", "jpg", "png"):
+        if (IMAGE_DIR / f"{recipe_id}.{ext}").exists():
+            return f"images/{recipe_id}.{ext}", None
+    entry = (stock or {}).get("images", {}).get(recipe_id)
+    if entry:
+        return stock["base"] + entry["photo"] + stock["params"], entry["page"]
+    return None, None
+
+
+def check_tags(library, tags) -> None:
+    """Every recipe needs one known cuisine and at least one known course."""
+    cuisines = {c["id"] for c in tags["cuisines"]}
+    courses = {c["id"] for c in tags["courses"]}
+    for tpl in library:
+        if tpl.get("cuisine") not in cuisines:
+            raise ValueError(f"{tpl['id']}: unknown cuisine {tpl.get('cuisine')!r}")
+        if not tpl.get("courses") or any(c not in courses for c in tpl["courses"]):
+            raise ValueError(f"{tpl['id']}: courses must be a non-empty list from tags.json")
+        if not 0 < tpl.get("activeMinutes", 0) <= tpl["minutes"]:
+            raise ValueError(f"{tpl['id']}: activeMinutes must be between 1 and minutes")
 
 
 def deal_level(lines, real) -> int:
@@ -186,13 +221,16 @@ def update_history(history: dict, chosen: dict, today: str) -> dict:
 def generate(products_path: Path, history_path: Path, store: str):
     ingredients = load_json(PIPE / "ingredients.json")
     library = load_json(PIPE / "recipes_library.json")["recipes"]
+    tags = load_json(PIPE / "tags.json")
+    check_tags(library, tags)
+    stock = load_json(STOCK) if STOCK.exists() else None
     products, info = load_products(products_path)
     history = load_json(history_path)["history"] if history_path.exists() else {}
 
     chosen = build_products(products, ingredients, history)
     recipes, skipped = [], []
     for tpl in library:
-        r, missing = build_recipe(tpl, chosen, ingredients)
+        r, missing = build_recipe(tpl, chosen, ingredients, stock)
         if r:
             recipes.append(r)
         else:
@@ -204,6 +242,7 @@ def generate(products_path: Path, history_path: Path, store: str):
         "store": store or info["store"] or "Coles", "isSample": info["is_sample"],
         "rejectedRows": len(info["rejected"]),
         "products": {p["id"]: p for p in chosen.values()},
+        "tags": {"cuisines": tags["cuisines"], "courses": tags["courses"]},
         "recipes": recipes, "skipped": skipped,
     }
     return feed, history, chosen
