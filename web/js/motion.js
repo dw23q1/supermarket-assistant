@@ -136,3 +136,31 @@ export function toastIn(el) {
   return run(el, slide("translate(-50%, -12px)", "translate(-50%, 0)")?.map((f, i) => ({ ...f, opacity: i })) || FADE_IN, { speed: "base" });
 }
 export const toastOut = (el) => run(el, FADE_OUT, { speed: "fast", exit: true, keep: true });
+
+// ------------------------------------------------------------ dish detail: zoom from / to the card photo
+// The panel scales uniformly (no distortion) so that its photo starts exactly over the card's photo,
+// then grows into place. Closing reverses it into the card. Reduce Motion: plain fade.
+function photoTransform(box, img, rect) {
+  const to = box.getBoundingClientRect();
+  // No photo in the detail: map the top 3:2 area of the panel onto the card photo instead.
+  const target = img?.getBoundingClientRect() || { left: to.left, top: to.top, width: to.width, height: (to.width * 2) / 3 };
+  const s = rect.width / target.width;
+  const x = rect.left - to.left - (target.left - to.left) * s;
+  const y = rect.top + (rect.height - target.height * s) / 2 - to.top - (target.top - to.top) * s;
+  return `translate(${x}px, ${y}px) scale(${s})`;
+}
+
+export function zoomIn(box, img, rect) {
+  if (reduced() || !rect) return enter(box, "panel");
+  box.style.transformOrigin = "0 0";
+  const from = photoTransform(box, img, rect);
+  return run(box, [{ transform: from, opacity: 0 }, { opacity: 1, offset: 0.12 }, { transform: "none", opacity: 1 }], { speed: "slow" })
+    .then(() => { box.style.transformOrigin = ""; });
+}
+
+export function zoomOut(box, img, rect) {
+  if (reduced() || !rect) return leave(box, "panel");
+  box.style.transformOrigin = "0 0";
+  const to = photoTransform(box, img, rect);
+  return run(box, [{ transform: "none", opacity: 1 }, { opacity: 1, offset: 0.6 }, { transform: to, opacity: 0 }], { speed: "base", exit: true, keep: true });
+}
