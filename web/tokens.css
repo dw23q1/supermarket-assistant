@@ -32,4 +32,16 @@
   --shadow-brand: 0 6px 14px rgba(216, 38, 28, .32);
   --shadow-float: 0 8px 24px rgba(30, 26, 23, .16);
   --ease-out: cubic-bezier(.2, .8, .2, 1);
+
+  /* glass (tab bar only). Apple publishes no blur/opacity numbers for Liquid
+     Glass, so these are our own values, tuned by eye at 390px. */
+  --glass-fill: rgba(255, 255, 255, .58);
+  --glass-fill-solid: rgba(255, 255, 255, .97); /* fallback / reduced transparency */
+  --glass-blur: blur(14px) saturate(1.9) brightness(1.04);
+  --glass-edge: rgba(255, 255, 255, .7);
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, .85), inset 0 -1px 0 rgba(30, 26, 23, .05), 0 10px 30px rgba(30, 26, 23, .16), 0 1px 3px rgba(30, 26, 23, .08);
+  --glass-lens: rgba(30, 26, 23, .07);
+  --ease-liquid: cubic-bezier(.3, 1.35, .5, 1); /* slight overshoot */
+  --tabbar-h: 62px;
+  --tabbar-bottom: max(10px, calc(env(safe-area-inset-bottom) - 10px));
 }
