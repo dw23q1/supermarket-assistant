@@ -195,9 +195,11 @@ ol.steps li { margin-bottom: 8px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
 /* ---------------- 我的: 日志 / 收藏 (docs/specs/meal-log.md) */
-.mine-seg { display: flex; margin: 10px var(--gutter) 4px; background: var(--surface-sunken); border-radius: var(--radius-control); padding: 3px; }
-.mine-seg button { flex: 1; min-height: 38px; border: 0; border-radius: var(--radius-control); background: transparent; font-size: 15px; color: var(--text-muted); }
-.mine-seg button.on { background: var(--surface); color: var(--text); font-weight: 800; box-shadow: 0 1px 3px rgba(0, 0, 0, .08); }
+.mine-h { margin: 22px var(--gutter) 0; font-size: 20px; font-weight: 900; }
+.mine-h small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--text-muted); }
+.mine-empty { margin: 8px var(--gutter) 0; font-size: 14px; color: var(--text-muted); }
+.list.row { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; scrollbar-width: none; }
+.list.row .card { flex: 0 0 calc(50% - 6px); scroll-snap-align: start; }
 .mine-note { margin: 8px var(--gutter) 0; font-size: 13px; color: var(--text-muted); }
 .mine-note a { color: var(--brand); }
 .log-sum { display: grid; gap: 4px; margin: 12px var(--gutter) 0; padding: 16px; border-radius: var(--radius-card); background: var(--brand); color: var(--text-on-brand); }
