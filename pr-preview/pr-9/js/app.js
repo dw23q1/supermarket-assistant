@@ -341,11 +341,19 @@ function openProfile(first = false) {
 function renderFavs() {
   const favs = state.feed.recipes.filter((r) => state.prefs[r.id]?.fav);
   // 我的 = 会员状态 → 我的收藏 → 烹饪记录 (Daniel 2026-12-11).
-  $("#view-favs").innerHTML = `<div class="page-head"><h1>我的</h1></div>${memberCard()}
-    <h2 class="mine-h">我的收藏 <small>收藏的菜在今日推荐里排得更靠前</small></h2>
-    ${favs.length ? `<div class="list row">${favs.map(card).join("")}</div>`
-      : `<p class="mine-empty">还没有收藏。做完一道菜后点「收藏」，它会出现在这里。</p>`}
-    <h2 class="mine-h" id="cook-log">烹饪记录</h2>${renderLog()}`;
+  // Three sections with the same gap between them and the same inner rhythm (see .mypage in styles.css).
+  $("#view-favs").innerHTML = `<div class="page-head"><h1>我的</h1></div>
+    <div class="mypage">
+      <section class="mypage-sec" aria-label="会员状态">${memberCard()}</section>
+      <section class="mypage-sec" aria-labelledby="favs-h">
+        <h2 class="mine-h" id="favs-h">我的收藏${favs.length ? ` <span class="num">${favs.length}</span>` : ""}<small>收藏的菜在今日推荐里排得更靠前</small></h2>
+        ${favs.length ? `<div class="list row">${favs.map(card).join("")}</div>`
+          : `<p class="mine-empty">还没有收藏。在菜的详情里点 🤍，或做完一道菜后点「收藏」。</p>`}
+      </section>
+      <section class="mypage-sec" id="cook-log" aria-labelledby="log-h">
+        <h2 class="mine-h" id="log-h">烹饪记录</h2>${renderLog()}
+      </section>
+    </div>`;
 }
 
 // ------------------------------------------------------------ shortlist
@@ -406,6 +414,7 @@ function openDetail(id) {
   const n = state.filters.servings;
   const c = recipeCost(r, n, state.feed);
   const added = inShortlist(id);
+  const fav = !!state.prefs[id]?.fav;
   showSheet(`<div class="panel">
     <button class="close" data-close aria-label="关闭">✕</button>
     ${r.image ? `<img class="detail-img" src="${esc(r.image)}" alt="${esc(r.zh)}"${imgReady(r.image)}><p class="img-note">图片为示意${r.imageCredit ? ` · <a href="${esc(r.imageCredit)}" target="_blank" rel="noopener">图片来自 Unsplash</a>` : ""}</p>` : ""}
@@ -421,6 +430,7 @@ function openDetail(id) {
     <div class="actions" style="margin-top:18px">
       <button class="btn ${added ? "added" : "primary"}" data-add="${r.id}">${added ? "✓ 已在清单" : "＋ 加入清单"}</button>
       <button class="btn" data-cook="${r.id}">开始烹饪</button>
+      <button class="btn icon ${fav ? "added" : ""}" data-fav="${r.id}" data-from="detail" aria-pressed="${fav}" aria-label="${fav ? "取消收藏" : "收藏"}">${fav ? "❤️" : "🤍"}</button>
     </div>
     <p class="note">营养数据为估算值，参考澳洲食物成分数据库（AFCD, FSANZ）。</p>
   </div>`);
@@ -653,8 +663,11 @@ document.addEventListener("click", (e) => {
     if (p.like === false) p.fav = false;
     persist(); openRating(d.like);
   } else if (d.fav) {
-    const p = state.prefs[d.fav]; p.fav = !p.fav; if (p.fav && p.like === false) p.like = undefined;
-    persist(); openRating(d.fav);
+    // One store for every 收藏 button (state.prefs[id].fav); 我的收藏 reads the same store on render.
+    const p = (state.prefs[d.fav] ||= {}); p.fav = !p.fav; if (p.fav && p.like === false) p.like = undefined;
+    persist(); toast(p.fav ? "已收藏，在「我的」里能找到" : "已取消收藏");
+    if (d.from === "detail") openDetail(d.fav); else openRating(d.fav);
+    render();
   } else if (d.close !== undefined) { closeSheet(); render(); }
   else if (d.share !== undefined) share(t);
   else if (d.clear !== undefined) { state.shortlist = []; state.checked = {}; persist(); render(); }
