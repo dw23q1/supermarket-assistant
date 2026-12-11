@@ -56,9 +56,10 @@ export function healthScore(recipe) {
 }
 
 /** Personal score on top of the shared daily score (or the health score when deals are off). */
-export function personalScore(recipe, prefs = {}, { deals = "first" } = {}) {
+export function personalScore(recipe, prefs = {}, { deals = "first", gap = null } = {}) {
   const p = prefs[recipe.id] || {};
   let s = deals === "off" ? healthScore(recipe) : recipe.score;
+  if (gap) s += gapBoost(recipe, gap, deals);
   if (p.like === true) s += LIKE_BOOST;
   if (p.fav) s += FAV_BOOST;
   if (p.stars) s += (p.stars - 3) * STAR_WEIGHT;
@@ -66,10 +67,10 @@ export function personalScore(recipe, prefs = {}, { deals = "first" } = {}) {
 }
 
 /** Personal ranking; with proteinFirst, protein per serving decides and the personal score breaks ties. */
-export function rankRecipes(recipes, prefs = {}, { proteinFirst = false, deals = "first" } = {}) {
+export function rankRecipes(recipes, prefs = {}, { proteinFirst = false, deals = "first", gap = null } = {}) {
   return [...recipes].sort((a, b) =>
     (proteinFirst ? b.proteinPerServing - a.proteinPerServing : 0)
-    || personalScore(b, prefs, { deals }) - personalScore(a, prefs, { deals }));
+    || personalScore(b, prefs, { deals, gap }) - personalScore(a, prefs, { deals, gap }));
 }
 
 /** Grams needed of each product for a list of {recipeId, servings}. */
@@ -202,4 +203,115 @@ export function cookingTime(entries, feed) {
 
 export function round2(x) {
   return Math.round(x * 100) / 100;
+}
+
+// ------------------------------------------------------------ meal log + weekly nutrition gaps (docs/specs/meal-log.md)
+
+/**
+ * Reference values from the NHMRC Nutrient Reference Values (protein RDI, adults 19-70) and the
+ * Australian Dietary Guidelines (vegetable serves per day, 1 serve = 75 g). Energy has no target.
+ */
+export const REFERENCE = {
+  f: { proteinPerKg: 0.75, proteinPerDay: 46, vegPerDay: 5 },
+  m: { proteinPerKg: 0.84, proteinPerDay: 64, vegPerDay: 6 },
+};
+export const MEALS_PER_DAY = 3;         // our simplification: one meal = a third of the day
+export const TRIAL_DAYS = 30;
+export const LOG_KEEP_WEEKS = 12;
+export const NUTRIENT_ZH = { protein: "蛋白质", veg: "蔬菜" };
+// Most a dish can gain from filling this week's gap: about a fifth of each score's spread.
+const GAP_BOOST = { first: 10, off: 2 };
+
+/** Per-meal targets for a profile {sex: "f"|"m", weightKg|null}. */
+export function mealTargets(profile = {}) {
+  const ref = REFERENCE[profile.sex === "m" ? "m" : "f"];
+  const perDay = profile.weightKg > 0 ? profile.weightKg * ref.proteinPerKg : ref.proteinPerDay;
+  return { protein: perDay / MEALS_PER_DAY, veg: ref.vegPerDay / MEALS_PER_DAY };
+}
+
+/** Local calendar date as YYYY-MM-DD. */
+export function localDate(d = new Date()) {
+  const p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+/** First day (YYYY-MM-DD) of the week containing date. Weeks run Wednesday to Tuesday, like Coles specials. */
+export function weekStart(date = new Date()) {
+  const d = typeof date === "string" ? new Date(`${date}T12:00:00`) : new Date(date);
+  const back = (d.getDay() - 3 + 7) % 7; // Wednesday = 3
+  d.setDate(d.getDate() - back);
+  return localDate(d);
+}
+
+/** One log row: a snapshot of the dish's nutrition, so it still shows after the dish leaves the feed. */
+export function logEntry(recipe, servings = 1, date = new Date()) {
+  return {
+    id: `${localDate(date)}-${recipe.id}-${date.getTime?.() ?? Date.now()}`,
+    date: localDate(date), recipeId: recipe.id, zh: recipe.zh, emoji: recipe.emoji, servings,
+    protein: recipe.proteinPerServing, kcal: recipe.kcalPerServing, veg: recipe.vegServesPerServing ?? 0,
+  };
+}
+
+export function progressStatus(p) {
+  return p >= 1 ? "ok" : p >= 0.7 ? "near" : "low";
+}
+
+/** Totals for the week that starts on `start` (YYYY-MM-DD). */
+export function weekSummary(log, profile, start) {
+  const t = mealTargets(profile);
+  const entries = log.filter((e) => weekStart(e.date) === start).sort((a, b) => a.date.localeCompare(b.date));
+  const meals = entries.length;
+  const sum = (k) => entries.reduce((s, e) => s + e[k] * e.servings, 0);
+  const avg = meals ? { protein: sum("protein") / meals, veg: sum("veg") / meals, kcal: sum("kcal") / meals }
+    : { protein: 0, veg: 0, kcal: 0 };
+  const progress = { protein: avg.protein / t.protein, veg: avg.veg / t.veg };
+  let lacking = null;
+  if (meals) {
+    const worst = progress.veg <= progress.protein ? "veg" : "protein";
+    if (progress[worst] < 1) lacking = worst;
+  }
+  return { start, meals, entries, avg, targets: t, progress, lacking };
+}
+
+/** Change in per-meal averages against the week before, or null if either week is empty. */
+export function compareWeeks(log, profile, now = new Date()) {
+  const thisStart = weekStart(now);
+  const d = new Date(`${thisStart}T12:00:00`); d.setDate(d.getDate() - 7);
+  const cur = weekSummary(log, profile, thisStart), prev = weekSummary(log, profile, localDate(d));
+  if (!cur.meals || !prev.meals) return null;
+  return { protein: cur.avg.protein - prev.avg.protein, veg: cur.avg.veg - prev.avg.veg };
+}
+
+/** How much this week's most-lacking nutrient lifts a dish in the member home ranking. */
+export function gapBoost(recipe, summary, deals = "first") {
+  const k = summary?.lacking;
+  if (!k) return 0;
+  const per = k === "veg" ? recipe.vegServesPerServing ?? 0 : recipe.proteinPerServing;
+  return Math.min(1, per / summary.targets[k]) * GAP_BOOST[deals === "off" ? "off" : "first"];
+}
+
+/** The n dishes that carry the most of the lacking nutrient. */
+export function gapSuggestions(recipes, summary, n = 2) {
+  const k = summary?.lacking;
+  if (!k) return [];
+  const per = (r) => (k === "veg" ? r.vegServesPerServing ?? 0 : r.proteinPerServing);
+  return [...recipes].sort((a, b) => per(b) - per(a)).slice(0, n);
+}
+
+/** Drop rows older than LOG_KEEP_WEEKS weeks. */
+export function pruneLog(log, now = new Date()) {
+  const d = new Date(`${weekStart(now)}T12:00:00`); d.setDate(d.getDate() - 7 * (LOG_KEEP_WEEKS - 1));
+  const cutoff = localDate(d);
+  return log.filter((e) => e.date >= cutoff);
+}
+
+/**
+ * Member if still inside the free trial or marked paid. Stored on the phone only, so it is a demo
+ * gate until real entitlements (e.g. RevenueCat) exist.
+ */
+export function isMember(member = {}, now = new Date()) {
+  if (member.paid) return true;
+  if (!member.trialStart) return false;
+  const end = new Date(`${member.trialStart}T00:00:00`); end.setDate(end.getDate() + TRIAL_DAYS);
+  return now < end;
 }
