@@ -312,16 +312,18 @@ export const PRICE_MONTHLY = 5.99;
 const DAY_MS = 86400000;
 
 /**
- * How many meals a list covers. Only main dishes count (sides go with a main);
- * each main counts servings / household, rounded, at least 1.
+ * How many meals a list covers. A main (rice/noodle dish) is one meal; a side (a dish
+ * eaten with rice) is half, so rice + two dishes = one meal. Servings beyond the household
+ * count as extra meals: servings / household, rounded, at least 1.
  */
 export function mealCount(entries, feed, household) {
   const byId = Object.fromEntries(feed.recipes.map((r) => [r.id, r]));
   const people = Math.max(1, household || 1);
   return entries.reduce((sum, e) => {
     const r = byId[e.recipeId];
-    if (!r || !(r.courses || []).includes("main")) return sum;
-    return sum + Math.max(1, Math.round(e.servings / people));
+    if (!r) return sum;
+    const weight = (r.courses || []).includes("main") ? 1 : 0.5;
+    return sum + weight * Math.max(1, Math.round(e.servings / people));
   }, 0);
 }
 

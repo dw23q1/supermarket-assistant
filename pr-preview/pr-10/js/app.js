@@ -68,7 +68,7 @@ function openPaywall(ctx = {}) {
   const n = ctx.next ? meals(ctx.next) : 0;
   const saving = ctx.next ? shoppingList(ctx.next.filter((e) => recipeById(e.recipeId)), state.feed).saving : 0;
   const lead = ctx.next
-    ? `清单已经有 ${FREE_MEAL_LIMIT} 顿了。开通会员，${n} 顿一起买${saving >= 0.5 ? `，整包买齐比平时省 <b class="num">${money(saving)}</b>` : ""}。`
+    ? `免费版清单最多 ${FREE_MEAL_LIMIT} 顿，加上这道就是 ${n} 顿。开通会员一起买${saving >= 0.5 ? `，整包买齐比平时省 <b class="num">${money(saving)}</b>` : ""}。`
     : "一张清单买齐一周的菜，算好总价和省多少。";
   showSheet(`<div class="panel paywall">
     <button class="close" data-close aria-label="关闭">✕</button>
@@ -76,7 +76,7 @@ function openPaywall(ctx = {}) {
     <h2>一次买齐一周的菜</h2>
     <p class="sub">${lead}</p>
     <ul class="perks">
-      <li><i class="yes">${ICON.check}</i><span><b>清单不限顿数</b>免费版每份清单最多 ${FREE_MEAL_LIMIT} 顿（一道主食算一顿，配菜不算）</span></li>
+      <li><i class="yes">${ICON.check}</i><span><b>清单不限顿数</b>免费版每份清单最多 ${FREE_MEAL_LIMIT} 顿（饭面类主食算一顿，下饭的配菜算半顿）</span></li>
       <li><i>${ICON.calendar}</i><span><b>本周备菜</b>自动排好 7 天的饭 · 即将上线</span></li>
       <li><i class="yes">${ICON.check}</i><span><b>饮食日志和营养缺口</b>看这周吃得够不够、缺什么</span></li>
     </ul>
