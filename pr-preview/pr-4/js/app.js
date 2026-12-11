@@ -174,7 +174,7 @@ function renderLog() {
     return `<div class="locked"><div class="locked-blur" aria-hidden="true">${bar("蛋白质", 24, 15.3, "g", 1)}${bar("蔬菜", 1.1, 1.7, "份", 0.65)}</div>
       <div class="locked-card">${ICON.lock}<b>${s.meals ? `你这周已经记了 ${s.meals} 顿` : "看看你这周吃得够不够均衡"}</b>
       <span>开通会员，看每顿的蛋白质和蔬菜够不够、缺什么、比上周进步多少。</span>
-      <button class="btn primary" data-tab="week">了解会员</button></div></div>`;
+      <button class="btn primary" data-trial>免费试用 30 天</button></div></div>`;
   }
   const end = new Date(`${s.start}T12:00:00`); end.setDate(end.getDate() + 6);
   const range = `${s.start.slice(5).replace("-", "/")}–${localDate(end).slice(5).replace("-", "/")}`;
@@ -227,7 +227,6 @@ function openProfile(first = false) {
     <h4>体重（kg，可不填）</h4>
     <input id="weight" type="number" inputmode="decimal" min="25" max="250" placeholder="例如 60" value="${pf.weightKg ?? ""}">
     <div class="actions" style="margin-top:18px"><button class="btn primary" data-saveprofile ${pf.sex ? "" : "disabled"}>${first ? "开始" : "保存"}</button></div>
-    ${first ? '<p class="note">新用户免费试用会员 30 天。</p>' : ""}
   </div>`);
   openProfile.sex = pf.sex;
 }
@@ -426,11 +425,13 @@ function checkIncomingShare() {
 }
 
 document.addEventListener("click", (e) => {
-  const t = e.target.closest("[data-ate],[data-logdel],[data-undolog],[data-profile],[data-sex],[data-saveprofile],[data-open],[data-add],[data-cook],[data-step],[data-done],[data-star],[data-like],[data-fav],[data-close],[data-share],[data-clear],[data-es],[data-unhide],[data-tab],[data-import]");
+  const t = e.target.closest("[data-ate],[data-trial],[data-logdel],[data-undolog],[data-profile],[data-sex],[data-saveprofile],[data-open],[data-add],[data-cook],[data-step],[data-done],[data-star],[data-like],[data-fav],[data-close],[data-share],[data-clear],[data-es],[data-unhide],[data-tab],[data-import]");
   if (!t) { if (e.target.id === "sheet") closeSheet(); return; }
   const d = t.dataset;
   if (d.tab) { state.tab = d.tab; closeSheet(); render();
     if (d.tab === "favs" && t.classList.contains("gap-line")) $("#cook-log").scrollIntoView(); else window.scrollTo(0, 0); }
+  // Stand-in until the paywall lands: the trial starts only when the user taps 免费试用 (Daniel 2026-12-11).
+  else if (d.trial !== undefined) { state.member.trialStart = localDate(); persist(); toast("会员试用已开始，30 天"); render(); }
   else if (d.ate) { addToLog(d.ate); closeSheet(); toast("已记入烹饪记录"); render(); }
   else if (d.logdel) { state.log = state.log.filter((x) => x.id !== d.logdel); persist(); render(); }
   else if (d.undolog !== undefined) {
@@ -445,7 +446,6 @@ document.addEventListener("click", (e) => {
   } else if (d.saveprofile !== undefined) {
     const w = Number($("#weight").value);
     state.profile = { sex: openProfile.sex, weightKg: w >= 25 && w <= 250 ? Math.round(w * 10) / 10 : null };
-    if (!state.member.trialStart) state.member.trialStart = localDate();
     persist(); closeSheet(); render(); checkIncomingShare();
   }
   else if (d.open) openDetail(d.open);
