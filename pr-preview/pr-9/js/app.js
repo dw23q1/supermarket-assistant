@@ -286,7 +286,7 @@ function renderLog() {
   const range = `${s.start.slice(5).replace("-", "/")}–${localDate(end).slice(5).replace("-", "/")}`;
   if (!s.meals) {
     return `<p class="mine-note">本周 ${range} · ${who}</p>
-      <div class="empty"><b>本周还没有记录</b>做完一道菜点「做好了」，或在菜的详情里点「我吃过这道」，就会记在这里。</div>${logFoot()}`;
+      <div class="empty"><b>本周还没有记录</b>照着教程做完一道菜点「做好了」，就会记在这里。</div>${logFoot()}`;
   }
   const cmp = compareWeeks(state.log, pf);
   const cmpLine = cmp ? [["veg", "份", cmp.veg], ["protein", " g", cmp.protein]].filter(([, , d]) => Math.abs(d) >= 0.1)
@@ -422,7 +422,6 @@ function openDetail(id) {
       <button class="btn ${added ? "added" : "primary"}" data-add="${r.id}">${added ? "✓ 已在清单" : "＋ 加入清单"}</button>
       <button class="btn" data-cook="${r.id}">开始烹饪</button>
     </div>
-    <button class="btn ate" data-ate="${r.id}">我吃过这道（记 1 份）</button>
     <p class="note">营养数据为估算值，参考澳洲食物成分数据库（AFCD, FSANZ）。</p>
   </div>`);
 }
@@ -584,7 +583,7 @@ function checkIncomingShare() {
 }
 
 document.addEventListener("click", (e) => {
-  const t = e.target.closest("[data-ate],[data-logdel],[data-undolog],[data-profile],[data-sex],[data-saveprofile],[data-open],[data-add],[data-cook],[data-step],[data-done],[data-star],[data-like],[data-fav],[data-close],[data-share],[data-clear],[data-es],[data-unhide],[data-tab],[data-import],[data-paywall],[data-trial],[data-buy],[data-pay],[data-cancel-member]");
+  const t = e.target.closest("[data-logdel],[data-undolog],[data-profile],[data-sex],[data-saveprofile],[data-open],[data-add],[data-cook],[data-step],[data-done],[data-star],[data-like],[data-fav],[data-close],[data-share],[data-clear],[data-es],[data-unhide],[data-tab],[data-import],[data-paywall],[data-trial],[data-buy],[data-pay],[data-cancel-member]");
   if (!t) {
     if ((e.target.id === "sheet" || e.target.classList.contains("scrim")) && !$("#sheet [data-required]")) closeSheet();
     return;
@@ -601,7 +600,6 @@ document.addEventListener("click", (e) => {
   else if (d.buy !== undefined) openCheckout();
   else if (d.pay !== undefined) { state.member = purchaseMonthly(state.member); unlocked("已开通会员"); }
   else if (d.cancelMember !== undefined) { state.member = cancelMembership(state.member); persist(); render(); toast("已回到免费版"); }
-  else if (d.ate) { addToLog(d.ate); closeSheet(); toast("已记入烹饪记录"); render(); }
   else if (d.logdel) { state.log = state.log.filter((x) => x.id !== d.logdel); persist(); render(); }
   else if (d.undolog !== undefined) {
     e.preventDefault();
