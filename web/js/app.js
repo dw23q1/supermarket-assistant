@@ -400,14 +400,14 @@ function dealText(p) {
 }
 
 // ------------------------------------------------------------ detail sheet
-function openDetail(id) {
+function openDetail(id, from) {
   const r = recipeById(id);
   const n = state.filters.servings;
   const c = recipeCost(r, n, state.feed);
   const added = inShortlist(id);
-  showSheet(`<div class="panel">
+  setSheet(`<div class="panel" data-detail="${esc(r.id)}">
     <button class="close" data-close aria-label="关闭">✕</button>
-    ${r.image ? `<img class="detail-img" src="${esc(r.image)}" alt="${esc(r.zh)}"${imgReady(r.image)}><p class="img-note">图片为示意${r.imageCredit ? ` · <a href="${esc(r.imageCredit)}" target="_blank" rel="noopener">图片来自 Unsplash</a>` : ""}</p>` : ""}
+    ${r.image ? `<img src="${esc(r.image)}" alt="${esc(r.zh)}"${imgReady(r.image, "detail-img")}><p class="img-note">图片为示意${r.imageCredit ? ` · <a href="${esc(r.imageCredit)}" target="_blank" rel="noopener">图片来自 Unsplash</a>` : ""}</p>` : ""}
     <h2>${r.image ? "" : r.emoji + " "}${esc(r.zh)}</h2>
     <div class="stats"><span>蛋白质 <b>${r.proteinPerServing}g</b>/份</span><span><b>${r.kcalPerServing}</b> kcal/份</span><span>蔬菜 <b>${r.vegServesPerServing}</b> 份</span><span>⏱ ${r.minutes} 分钟</span><span>${n} 人份 <b>${money(c.used)}</b></span><span>整包买齐 <b>${money(c.basket)}</b></span>${r.halal ? "<span>清真</span>" : ""}</div>
     <h4>食材（${n} 人份）</h4>
@@ -423,17 +423,24 @@ function openDetail(id) {
     </div>
     <button class="btn ate" data-ate="${r.id}">我吃过这道（记 1 份）</button>
     <p class="note">营养数据为估算值，参考澳洲食物成分数据库（AFCD, FSANZ）。</p>
-  </div>`);
+  </div>`, "panel", { zoomFrom: from });
+}
+
+// The card photo a dish detail grows out of and shrinks back into, if it is on screen.
+function cardPhotoRect(id) {
+  const r = document.querySelector(`#app .card[data-id="${CSS.escape(id)}"] .photo`)?.getBoundingClientRect();
+  return r && r.bottom > 0 && r.top < innerHeight ? r : null;
 }
 
 // Photos fade in when they load; ones already loaded once start visible so re-renders do not flash.
 const seenImages = new Set();
 document.addEventListener("load", (e) => { if (e.target.tagName === "IMG") seenImages.add(e.target.getAttribute("src")); }, true);
-const imgReady = (src) => (seenImages.has(src) ? ' class="ready"' : ' onload="this.classList.add(\'ready\')"');
+// Returns the class attribute too, so an image with its own class keeps "ready" (two class attributes: the second is ignored).
+const imgReady = (src, cls = "") => (seenImages.has(src) ? ` class="${cls} ready"` : ` class="${cls}" onload="this.classList.add('ready')"`);
 
 // One overlay (#sheet) holds either a bottom panel ("panel") or the full-screen cooking page ("page").
 let sheetKind = null, closing = null;
-function setSheet(html, kind = "panel") {
+function setSheet(html, kind = "panel", { zoomFrom } = {}) {
   const s = $("#sheet");
   const tpl = document.createElement("template"); tpl.innerHTML = html.trim();
   const box = tpl.content.firstElementChild;
@@ -458,7 +465,8 @@ function setSheet(html, kind = "panel") {
   }
   s.className = kind === "page" ? "sheet cook-wrap" : "sheet";
   sheetKind = kind;
-  motion.enter(box, kind);
+  if (zoomFrom && !open) motion.zoomIn(box, box.querySelector(".detail-img"), zoomFrom);
+  else motion.enter(box, kind);
   return box;
 }
 const showSheet = (html) => setSheet(html, "panel");
@@ -467,7 +475,11 @@ function closeSheet() {
   if (s.hidden) return Promise.resolve();
   if (closing) return closing;
   const box = s.lastElementChild; if (box) box.inert = true;
-  closing = Promise.all([motion.leave(box, sheetKind), motion.backdropOut(s.querySelector(".scrim"))]).then(() => {
+  // A dish detail shrinks back into its card photo, unless it is being dragged down or the card is off screen.
+  const id = box?.dataset.detail;
+  const into = id && !box.style.transform ? cardPhotoRect(id) : null;
+  const out = into ? motion.zoomOut(box, box.querySelector(".detail-img"), into) : motion.leave(box, sheetKind);
+  closing = Promise.all([out, motion.backdropOut(s.querySelector(".scrim"))]).then(() => {
     s.hidden = true; s.replaceChildren(); s.className = "sheet";
     sheetKind = null; closing = null;
   });
@@ -612,7 +624,7 @@ document.addEventListener("click", (e) => {
     state.profile = { sex: openProfile.sex, weightKg: w >= 25 && w <= 250 ? Math.round(w * 10) / 10 : null };
     persist(); closeSheet(); render(); checkIncomingShare();
   }
-  else if (d.open) openDetail(d.open);
+  else if (d.open) openDetail(d.open, t.getBoundingClientRect());
   else if (d.add) {
     const fromDetail = !$("#sheet").hidden;
     toggleShortlist(d.add);
