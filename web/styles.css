@@ -239,9 +239,24 @@ ol.steps li { margin-bottom: 8px; }
   border-radius: var(--radius-control); padding: 10px 18px; font-size: 14px; z-index: 30; box-shadow: var(--shadow-float); white-space: nowrap; }
 
 /* ---------------- 我的: 日志 / 收藏 (docs/specs/meal-log.md) */
-.mine-h { margin: 22px var(--gutter) 0; font-size: 20px; font-weight: 900; }
-.mine-h small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--text-muted); }
-.mine-empty { margin: 8px var(--gutter) 0; font-size: 14px; color: var(--text-muted); }
+/* 我的: one spacing scale. Sections are --o-space-6 apart, everything inside a section --o-space-3 apart,
+   every block sits on the same --gutter edge. Children's own margins are reset so the gaps stay even. */
+.mypage { display: grid; gap: var(--o-space-6); padding: var(--o-space-3) 0 calc(var(--o-space-6) * 3); }
+.mypage-sec { display: grid; gap: var(--o-space-3); align-content: start; }
+.mypage-sec > * { margin: 0 var(--gutter) !important; }
+.mypage-sec > .list { margin: 0 !important; padding: 0 var(--gutter); }
+.mypage-sec .member-card { margin: 0 var(--gutter); }
+.mine-h { font-size: 20px; font-weight: 900; }
+.mine-h .num { font-size: 15px; color: var(--text-muted); font-weight: 700; margin-left: var(--o-space-1); }
+.mine-h small { display: block; margin-top: var(--o-space-1); font-size: 13px; font-weight: 400; color: var(--text-muted); }
+.mine-empty { padding: var(--o-space-4); border-radius: var(--radius-card); background: var(--surface-sunken); font-size: 14px; color: var(--text-muted); }
+.mypage-sec .empty { padding: var(--o-space-6) var(--o-space-4); border-radius: var(--radius-card); background: var(--surface-sunken); }
+.mypage-sec .suggest { padding: var(--o-space-2) 0 0; gap: var(--o-space-1); }
+.mypage-sec .log-h { padding-top: var(--o-space-2); font-size: 17px; }
+.mypage-sec .log-day { gap: var(--o-space-2); }
+.mypage-sec .bars { gap: var(--o-space-4); padding: var(--o-space-4); }
+.mypage-sec .log-sum { padding: var(--o-space-4); }
+.btn.icon { flex: 0 0 var(--tap); padding: 0; font-size: 18px; }
 .list.row { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; scrollbar-width: none; }
 .list.row .card { flex: 0 0 calc(50% - 6px); scroll-snap-align: start; }
 .mine-note { margin: 8px var(--gutter) 0; font-size: 13px; color: var(--text-muted); }
@@ -268,9 +283,9 @@ ol.steps li { margin-bottom: 8px; }
 .log-day .entry span small { display: block; font-weight: 400; }
 .log-day select { min-height: 36px; border: 1px solid var(--line); border-radius: var(--radius-badge); background: var(--surface); font-size: 13px; }
 .log-foot { margin: 16px var(--gutter) 24px; }
-.locked { position: relative; margin: 12px var(--gutter); }
-.locked-blur { filter: blur(5px); opacity: .6; pointer-events: none; padding: 16px; display: grid; gap: 14px; }
-.locked-card { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 8px; text-align: center; padding: 16px; }
+.locked { display: grid; gap: var(--o-space-4); padding: var(--o-space-4); border-radius: var(--radius-card); background: var(--surface-sunken); }
+.locked-blur { filter: blur(4px); opacity: .55; pointer-events: none; display: grid; gap: var(--o-space-3); }
+.locked-card { display: grid; justify-items: center; gap: var(--o-space-2); text-align: center; }
 .locked-card svg { width: 28px; height: 28px; stroke: currentColor; stroke-width: 2; fill: none; }
 .locked-card b { font-size: 17px; font-weight: 900; }
 .locked-card span { font-size: 13px; color: var(--text-muted); }
