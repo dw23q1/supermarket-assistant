@@ -20,7 +20,6 @@ const state = {
   profile: load("profile", null),     // {sex: "f"|"m", weightKg: number|null}; null = not asked yet
   member: load("member", {}),         // {trialStart: "YYYY-MM-DD", paid?}; demo gate until real payments
   log: pruneLog(load("log", [])),     // meal log, see docs/specs/meal-log.md
-  mineTab: "log",
 };
 const persist = () => {
   save("filters", state.filters); save("shortlist", state.shortlist);
@@ -233,14 +232,17 @@ function openProfile(first = false) {
   openProfile.sex = pf.sex;
 }
 
+/** Membership status card at the top of 我的; empty until the membership feature lands. */
+function memberSection() { return ""; }
+
 function renderFavs() {
   const favs = state.feed.recipes.filter((r) => state.prefs[r.id]?.fav);
-  const seg = (id, label) => `<button class="${state.mineTab === id ? "on" : ""}" aria-pressed="${state.mineTab === id}" data-mine="${id}">${label}</button>`;
-  const body = state.mineTab === "log" ? renderLog()
-    : favs.length ? `<p class="mine-note">收藏的菜会在今日推荐里排得更靠前。</p><div class="list grid">${favs.map(card).join("")}</div>`
-      : `<div class="empty"><b>还没有收藏</b>做完一道菜后点「收藏」，它会出现在这里。</div>`;
-  $("#view-favs").innerHTML = `<div class="page-head"><h1>我的</h1></div>
-    <div class="mine-seg" role="group" aria-label="我的">${seg("log", "日志")}${seg("favs", "收藏")}</div>${body}`;
+  // 我的 = 会员状态 → 我的收藏 → 烹饪记录 (Daniel 2026-12-11). memberSection() is filled by the membership PR.
+  $("#view-favs").innerHTML = `<div class="page-head"><h1>我的</h1></div>${memberSection()}
+    <h2 class="mine-h">我的收藏 <small>收藏的菜在今日推荐里排得更靠前</small></h2>
+    ${favs.length ? `<div class="list row">${favs.map(card).join("")}</div>`
+      : `<p class="mine-empty">还没有收藏。做完一道菜后点「收藏」，它会出现在这里。</p>`}
+    <h2 class="mine-h" id="cook-log">烹饪记录</h2>${renderLog()}`;
 }
 
 // ------------------------------------------------------------ shortlist
@@ -365,7 +367,7 @@ function openRating(id) {
       <button class="btn ${p.fav ? "added" : ""}" data-fav="${id}">${p.fav ? "❤️ 已收藏" : "🤍 收藏"}</button>
       <button class="btn primary" data-close>完成</button>
     </div>
-    ${openRating.logged ? `<p class="logged">已记入本周日志 · <a href="#" data-undolog>撤销</a></p>` : ""}</div>`;
+    ${openRating.logged ? `<p class="logged">已记入烹饪记录 · <a href="#" data-undolog>撤销</a></p>` : ""}</div>`;
   s.hidden = false;
 }
 
@@ -424,12 +426,12 @@ function checkIncomingShare() {
 }
 
 document.addEventListener("click", (e) => {
-  const t = e.target.closest("[data-mine],[data-ate],[data-logdel],[data-undolog],[data-profile],[data-sex],[data-saveprofile],[data-open],[data-add],[data-cook],[data-step],[data-done],[data-star],[data-like],[data-fav],[data-close],[data-share],[data-clear],[data-es],[data-unhide],[data-tab],[data-import]");
+  const t = e.target.closest("[data-ate],[data-logdel],[data-undolog],[data-profile],[data-sex],[data-saveprofile],[data-open],[data-add],[data-cook],[data-step],[data-done],[data-star],[data-like],[data-fav],[data-close],[data-share],[data-clear],[data-es],[data-unhide],[data-tab],[data-import]");
   if (!t) { if (e.target.id === "sheet") closeSheet(); return; }
   const d = t.dataset;
-  if (d.tab) { state.tab = d.tab; if (d.tab === "favs" && t.classList.contains("gap-line")) state.mineTab = "log"; closeSheet(); render(); window.scrollTo(0, 0); }
-  else if (d.mine) { state.mineTab = d.mine; render(); }
-  else if (d.ate) { addToLog(d.ate); closeSheet(); toast("已记入本周日志"); render(); }
+  if (d.tab) { state.tab = d.tab; closeSheet(); render();
+    if (d.tab === "favs" && t.classList.contains("gap-line")) $("#cook-log").scrollIntoView(); else window.scrollTo(0, 0); }
+  else if (d.ate) { addToLog(d.ate); closeSheet(); toast("已记入烹饪记录"); render(); }
   else if (d.logdel) { state.log = state.log.filter((x) => x.id !== d.logdel); persist(); render(); }
   else if (d.undolog !== undefined) {
     e.preventDefault();
