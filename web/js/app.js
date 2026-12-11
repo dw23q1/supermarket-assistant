@@ -6,6 +6,7 @@ import {
   FREE_MEAL_LIMIT, TRIAL_DAYS, PRICE_MONTHLY, mealCount, withinFreeLimit, memberStatus, startTrial, purchaseMonthly,
   cancelMembership, fitFreeLimit,
 } from "./logic.js";
+import * as motion from "./motion.js";
 
 // ------------------------------------------------------------ state
 const LS = "sa.v1.";
@@ -40,8 +41,10 @@ const recipeById = (id) => state.feed.recipes.find((r) => r.id === id);
 const inShortlist = (id) => state.shortlist.some((e) => e.recipeId === id);
 
 function toast(msg) {
-  const t = $("#toast"); t.textContent = msg; t.hidden = false;
-  clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 1800);
+  const t = $("#toast"); t.textContent = msg; t.hidden = false; motion.toastIn(t);
+  const n = (toast.n = (toast.n || 0) + 1);
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => motion.toastOut(t).then(() => { if (toast.n === n) { t.hidden = true; motion.cancel(t); } }), 1800);
 }
 
 // ------------------------------------------------------------ membership
@@ -139,12 +142,14 @@ function renderFilters() {
   const cuisines = availableCuisines(state.feed.recipes, tags);
   if (f.cuisine !== ALL && !cuisines.some((c) => c.id === f.cuisine)) f.cuisine = ALL;
   const pressed = (on) => `aria-pressed="${on}"`;
+  const segIdx = DEAL_MODES.findIndex((m) => m.id === f.deals);
+  const prevTitle = $("#cuisine-bar h2")?.textContent;
   $("#servings").innerHTML = `<div class="stepper" role="group" aria-label="几人份">
       <button data-act="serv" data-d="-1" aria-label="减少人数">${ICON.minus}</button>
       <span>${f.servings} 人</span>
       <button class="plus" data-act="serv" data-d="1" aria-label="增加人数">${ICON.plus}</button></div>`;
   $("#filters").innerHTML = `
-    <div class="segment" role="group" aria-label="特价">
+    <div class="segment" role="group" aria-label="特价" style="--n:${DEAL_MODES.length};--i:${segIdx}"><span class="pill" aria-hidden="true"></span>
       ${DEAL_MODES.map((m) => `<button class="${f.deals === m.id ? "on" : ""}" ${pressed(f.deals === m.id)} data-act="deals" data-v="${m.id}" title="${m.hint}">${m.label}</button>`).join("")}
     </div>
     <button class="toggle ${f.proteinFirst ? "on" : ""}" ${pressed(f.proteinFirst)} data-act="protein">蛋白质优先</button>
@@ -156,18 +161,35 @@ function renderFilters() {
     <div class="scroll-x">${chip(f.cuisine === ALL, ALL, "全部")}${cuisines.map((c) => chip(f.cuisine === c.id, c.id, c.zh)).join("")}</div>
     <div class="course"><h2>${f.proteinFirst ? "蛋白质从高到低" : f.deals === "off" ? "按健康程度排" : "省得多的排前面"}</h2>
       <nav aria-label="类型">${course(f.course === ALL, ALL, "全部")}${(tags?.courses || []).map((c) => course(f.course === c.id, c.id, c.zh)).join("")}</nav></div>`;
+  if (renderFilters.seg !== undefined && renderFilters.seg !== segIdx) motion.slidePill($("#filters .pill"), renderFilters.seg, segIdx);
+  renderFilters.seg = segIdx;
+  const title = $("#cuisine-bar h2");
+  if (prevTitle && prevTitle !== title.textContent) motion.fadeIn(title);
 }
 
-function onFilterClick(e) {
-  const b = e.target.closest("button[data-act]"); if (!b) return;
+let filtering = false;
+async function onFilterClick(e) {
+  const b = e.target.closest("button[data-act]"); if (!b || filtering) return;
   const f = state.filters;
+  // Switching 特价优先 -> 无特价: savings badges and struck-out prices fade out before the reorder.
+  const dealsChange = b.dataset.act === "deals" && b.dataset.v !== f.deals;
+  if (dealsChange && b.dataset.v === "off") {
+    filtering = true;
+    await Promise.all([...document.querySelectorAll("#view-recipes .badge.save, #view-recipes .price s")].map((el) => motion.fadeOut(el)));
+    filtering = false;
+  }
   if (b.dataset.act === "serv") f.servings = Math.min(8, Math.max(1, f.servings + Number(b.dataset.d)));
   if (b.dataset.act === "halal") f.halal = !f.halal;
   if (b.dataset.act === "protein") f.proteinFirst = !f.proteinFirst;
   if (b.dataset.act === "deals") f.deals = b.dataset.v;
   if (b.dataset.act === "cuisine") f.cuisine = b.dataset.v;
   if (b.dataset.act === "course") f.course = b.dataset.v;
-  persist(); render();
+  persist();
+  const cards = () => document.querySelectorAll("#view-recipes .card");
+  motion.reorder(cards, render, () => $("#view-recipes .list"));
+  if (dealsChange && f.deals !== "off") {
+    for (const el of document.querySelectorAll("#view-recipes .badge.save, #view-recipes .price s")) motion.riseIn(el, { delay: 120 });
+  }
 }
 for (const id of ["#servings", "#filters", "#cuisine-bar"]) $(id).addEventListener("click", onFilterClick);
 
@@ -184,9 +206,9 @@ function card(r) {
     : state.shortlist.length ? `加入 +${money(marginalCost(state.shortlist, r.id, n, state.feed))}`
       : `整包 ${money(recipeCost(r, n, state.feed).basket)}`;
   const showDeal = state.filters.deals !== "off";
-  return `<article class="card">
+  return `<article class="card" data-id="${esc(r.id)}">
     <button class="photo" data-open="${r.id}" aria-label="看 ${esc(r.zh)} 的做法">
-      <span aria-hidden="true">${r.emoji}</span>${r.image ? `<img src="${esc(r.image)}" alt="" loading="lazy" onerror="this.remove()">` : ""}
+      <span aria-hidden="true">${r.emoji}</span>${r.image ? `<img src="${esc(r.image)}" alt="" loading="lazy"${imgReady(r.image)} onerror="this.remove()">` : ""}
       ${save >= 0.5 && showDeal ? `<span class="badge save">省 ${money(save)}</span>` : ""}
       ${p.fav ? `<span class="badge mine">已收藏</span>` : p.like ? `<span class="badge mine">喜欢</span>` : ""}
     </button>
@@ -390,7 +412,7 @@ function openDetail(id) {
   const added = inShortlist(id);
   showSheet(`<div class="panel">
     <button class="close" data-close aria-label="关闭">✕</button>
-    ${r.image ? `<img class="detail-img" src="${esc(r.image)}" alt="${esc(r.zh)}"><p class="img-note">图片为示意${r.imageCredit ? ` · <a href="${esc(r.imageCredit)}" target="_blank" rel="noopener">图片来自 Unsplash</a>` : ""}</p>` : ""}
+    ${r.image ? `<img class="detail-img" src="${esc(r.image)}" alt="${esc(r.zh)}"${imgReady(r.image)}><p class="img-note">图片为示意${r.imageCredit ? ` · <a href="${esc(r.imageCredit)}" target="_blank" rel="noopener">图片来自 Unsplash</a>` : ""}</p>` : ""}
     <h2>${r.image ? "" : r.emoji + " "}${esc(r.zh)}</h2>
     <div class="stats"><span>蛋白质 <b>${r.proteinPerServing}g</b>/份</span><span><b>${r.kcalPerServing}</b> kcal/份</span><span>蔬菜 <b>${r.vegServesPerServing}</b> 份</span><span>⏱ ${r.minutes} 分钟</span><span>${n} 人份 <b>${money(c.used)}</b></span></div>
     <h4>食材（${n} 人份）</h4>
@@ -409,26 +431,72 @@ function openDetail(id) {
   </div>`);
 }
 
-function showSheet(html) { const s = $("#sheet"); s.innerHTML = html; s.hidden = false; }
-function closeSheet() { const s = $("#sheet"); s.hidden = true; s.innerHTML = ""; s.className = "sheet"; }
+// Photos fade in when they load; ones already loaded once start visible so re-renders do not flash.
+const seenImages = new Set();
+document.addEventListener("load", (e) => { if (e.target.tagName === "IMG") seenImages.add(e.target.getAttribute("src")); }, true);
+const imgReady = (src) => (seenImages.has(src) ? ' class="ready"' : ' onload="this.classList.add(\'ready\')"');
+
+// One overlay (#sheet) holds either a bottom panel ("panel") or the full-screen cooking page ("page").
+let sheetKind = null, closing = null;
+function setSheet(html, kind = "panel") {
+  const s = $("#sheet");
+  const tpl = document.createElement("template"); tpl.innerHTML = html.trim();
+  const box = tpl.content.firstElementChild;
+  if (kind === "panel") {
+    box.insertAdjacentHTML("afterbegin", '<div class="grabber" aria-hidden="true"></div>');
+    motion.swipeToClose(box, () => closeSheet().then(render));
+  }
+  const open = !s.hidden && sheetKind && !closing;
+  if (open && sheetKind === kind) { // same kind: swap content in place, no replayed entrance, keep scroll
+    const top = s.lastElementChild?.scrollTop || 0;
+    s.lastElementChild.replaceWith(box); box.scrollTop = top;
+    return box;
+  }
+  if (open) { // panel <-> page: the old one leaves while the new one enters
+    const old = s.lastElementChild; old.inert = true;
+    s.append(box); motion.leave(old, sheetKind).then(() => old.remove());
+  } else {
+    // The dimmed background is its own layer so it can fade without making the panel see-through.
+    const scrim = document.createElement("div"); scrim.className = "scrim";
+    s.replaceChildren(scrim, box); s.hidden = false;
+    motion.backdropIn(scrim);
+  }
+  s.className = kind === "page" ? "sheet cook-wrap" : "sheet";
+  sheetKind = kind;
+  motion.enter(box, kind);
+  return box;
+}
+const showSheet = (html) => setSheet(html, "panel");
+function closeSheet() {
+  const s = $("#sheet");
+  if (s.hidden) return Promise.resolve();
+  if (closing) return closing;
+  const box = s.lastElementChild; if (box) box.inert = true;
+  closing = Promise.all([motion.leave(box, sheetKind), motion.backdropOut(s.querySelector(".scrim"))]).then(() => {
+    s.hidden = true; s.replaceChildren(); s.className = "sheet";
+    sheetKind = null; closing = null;
+  });
+  return closing;
+}
 
 // ------------------------------------------------------------ cooking + rating
 function startCooking(id, i = 0) {
   const r = recipeById(id);
   const total = r.steps.length;
-  const s = $("#sheet");
-  s.className = "sheet cook-wrap";
-  s.innerHTML = `<div class="cook">
+  const prev = sheetKind === "page" && startCooking.at?.id === id ? startCooking.at : null;
+  startCooking.at = { id, i };
+  const box = setSheet(`<div class="cook">
     <header><b>${r.emoji} ${esc(r.zh)}</b><button class="close" data-close aria-label="退出">✕</button></header>
-    <div class="progress"><i style="width:${((i + 1) / total) * 100}%"></i></div>
+    <div class="progress"><i></i></div>
     <div class="step"><small>第 ${i + 1} / ${total} 步</small><p>${esc(r.steps[i])}</p>
       ${i === 0 ? `<div class="note">准备：${r.ingredients.map((l) => `${esc(state.feed.products[l.productId].zh)} ${l.g * servingsFor(id)}g`).join("、")}；${r.pantry.map(esc).join("、")}</div>` : ""}</div>
     <footer>
       <button class="btn" data-step="${id}" data-i="${i - 1}" ${i === 0 ? "disabled" : ""}>上一步</button>
       ${i < total - 1 ? `<button class="btn primary" data-step="${id}" data-i="${i + 1}">下一步</button>`
         : `<button class="btn primary" data-done="${id}">做好了！</button>`}
-    </footer></div>`;
-  s.hidden = false;
+    </footer></div>`, "page");
+  motion.progress(box.querySelector(".progress i"), prev ? (prev.i + 1) / total : (i + 1) / total, (i + 1) / total);
+  if (prev && prev.i !== i) motion.stepIn(box.querySelector(".step"), i > prev.i ? 1 : -1);
 }
 
 function servingsFor(id) {
@@ -441,8 +509,7 @@ function openRating(id) {
   p.cooked = (p.cooked || 0) + (openRating.counted === id ? 0 : 1);
   openRating.counted = id;
   persist();
-  const s = $("#sheet"); s.className = "sheet";
-  s.innerHTML = `<div class="panel" style="text-align:center">
+  setSheet(`<div class="panel" style="text-align:center">
     <h2>${r.emoji} 味道怎么样？</h2><div class="sub">${esc(r.zh)}</div>
     <div class="stars">${[1, 2, 3, 4, 5].map((n) => `<button class="${p.stars >= n ? "on" : ""}" data-star="${id}" data-n="${n}">★</button>`).join("")}</div>
     <div class="likes">
@@ -453,8 +520,7 @@ function openRating(id) {
       <button class="btn ${p.fav ? "added" : ""}" data-fav="${id}">${p.fav ? "❤️ 已收藏" : "🤍 收藏"}</button>
       <button class="btn primary" data-close>完成</button>
     </div>
-    ${openRating.logged ? `<p class="logged">已记入烹饪记录 · <a href="#" data-undolog>撤销</a></p>` : ""}</div>`;
-  s.hidden = false;
+    ${openRating.logged ? `<p class="logged">已记入烹饪记录 · <a href="#" data-undolog>撤销</a></p>` : ""}</div>`);
 }
 
 // ------------------------------------------------------------ actions
@@ -470,7 +536,7 @@ function toggleShortlist(id) {
   }
   persist(); render();
   const btn = document.querySelector(`.add[data-add="${CSS.escape(id)}"]`);
-  if (btn && inShortlist(id)) btn.classList.add("pop");
+  if (btn && inShortlist(id)) motion.pop(btn);
 }
 
 function shareLink() {
@@ -479,7 +545,14 @@ function shareLink() {
   return `${base}#${encodeShare(state.shortlist)}`;
 }
 
-async function share() {
+async function share(btn) {
+  if (btn.disabled) return;
+  const label = btn.textContent;
+  btn.disabled = true; btn.textContent = "分享中…";
+  try { await shareNow(); } finally { btn.disabled = false; btn.textContent = label; }
+}
+
+async function shareNow() {
   const url = shareLink();
   const n = state.shortlist.length;
   const text = `我在超市助手里选了 ${n} 道菜，用超市助手打开就能看到菜单和采购清单：`;
@@ -515,10 +588,14 @@ function checkIncomingShare() {
 
 document.addEventListener("click", (e) => {
   const t = e.target.closest("[data-ate],[data-logdel],[data-undolog],[data-profile],[data-sex],[data-saveprofile],[data-open],[data-add],[data-cook],[data-step],[data-done],[data-star],[data-like],[data-fav],[data-close],[data-share],[data-clear],[data-es],[data-unhide],[data-tab],[data-import],[data-paywall],[data-trial],[data-buy],[data-pay],[data-cancel-member]");
-  if (!t) { if (e.target.id === "sheet") closeSheet(); return; }
+  if (!t) { if (e.target.id === "sheet" || e.target.classList.contains("scrim")) closeSheet(); return; }
   const d = t.dataset;
-  if (d.tab) { state.tab = d.tab; closeSheet(); render();
-    if (d.tab === "favs" && t.classList.contains("gap-line")) $("#cook-log").scrollIntoView(); else window.scrollTo(0, 0); }
+  if (d.tab) {
+    const changed = d.tab !== state.tab;
+    state.tab = d.tab; closeSheet(); render();
+    if (d.tab === "favs" && t.classList.contains("gap-line")) $("#cook-log").scrollIntoView(); else window.scrollTo(0, 0);
+    if (changed) for (const el of [$("#hero"), $("#cuisine-bar"), $("main")]) if (!el.hidden) motion.fadeIn(el);
+  }
   else if (d.paywall !== undefined) openPaywall();
   else if (d.trial !== undefined) { state.member = startTrial(state.member); unlocked(`已开通 ${TRIAL_DAYS} 天免费试用`); }
   else if (d.buy !== undefined) openCheckout();
@@ -581,7 +658,7 @@ document.addEventListener("click", (e) => {
     const p = state.prefs[d.fav]; p.fav = !p.fav; if (p.fav && p.like === false) p.like = undefined;
     persist(); openRating(d.fav);
   } else if (d.close !== undefined) { closeSheet(); render(); }
-  else if (d.share !== undefined) share();
+  else if (d.share !== undefined) share(t);
   else if (d.clear !== undefined) { state.shortlist = []; state.checked = {}; persist(); render(); }
   else if (d.es) {
     const next = state.shortlist.map((x) => (x.recipeId === d.es ? { ...x, servings: x.servings + Number(d.d) } : x))
@@ -619,6 +696,10 @@ function render() {
   if (state.tab === "week") renderWeek();
   if (state.tab === "shortlist") renderShortlist();
   if (state.tab === "favs") { renderFavs(); $("#menubar").innerHTML = menuBar(); }
+  // The floating menu bar rises in only when it first appears, not on every re-render.
+  const bar = $("#menubar").hidden ? null : $("#menubar .menubar");
+  if (bar && !render.hadBar) motion.riseIn(bar, { speed: "slow" });
+  render.hadBar = !!bar;
 }
 
 async function init() {
@@ -628,6 +709,7 @@ async function init() {
   // Drop shortlist entries whose recipe is not in today's feed.
   state.shortlist = state.shortlist.filter((e) => recipeById(e.recipeId));
   persist(); render();
+  motion.stagger(document.querySelectorAll("#view-recipes .card"));
   if (!state.profile) openProfile(true); else checkIncomingShare();
   window.addEventListener("hashchange", checkIncomingShare);
 }

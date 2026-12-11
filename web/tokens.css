@@ -31,5 +31,5 @@
   --tap: 44px; /* iOS minimum touch target */
   --shadow-brand: 0 6px 14px rgba(216, 38, 28, .32);
   --shadow-float: 0 8px 24px rgba(30, 26, 23, .16);
-  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  /* motion (durations, curves) lives in motion.css */
 }
