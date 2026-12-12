@@ -191,6 +191,44 @@ async function onFilterClick(e) {
 for (const id of ["#servings", "#filters", "#cuisine-bar"]) $(id).addEventListener("click", onFilterClick);
 
 // ------------------------------------------------------------ cards
+const addLabel = (r, added) => `${added ? "移出清单" : "加入清单"}：${r.zh}`;
+
+/** Marginal cost only matters once something is in the list; the basket price lives in the detail sheet. */
+function cardNote(r, added) {
+  if (added) return "已在清单";
+  return state.shortlist.length ? `加入 +${money(marginalCost(state.shortlist, r.id, state.filters.servings, state.feed))}` : "";
+}
+
+/**
+ * Adding or removing a dish does not change which dishes show or their order, so the 今日 grid is
+ * patched in place (button, note, menu bar, badge) instead of rebuilt. Rebuilding recreated every
+ * photo, and Safari paints a blank frame while it decodes them again: the screen flashed.
+ */
+function refreshShortlistUI() {
+  const badge = $("#shortlist-badge");
+  badge.hidden = !state.shortlist.length; badge.textContent = state.shortlist.length;
+  for (const el of document.querySelectorAll("#view-recipes .card")) {
+    const r = recipeById(el.dataset.id); if (!r) continue;
+    const added = inShortlist(r.id);
+    const btn = el.querySelector(".add");
+    if (btn.classList.contains("on") !== added) {
+      btn.classList.toggle("on", added);
+      btn.setAttribute("aria-pressed", added);
+      btn.setAttribute("aria-label", addLabel(r, added));
+      btn.innerHTML = added ? ICON.check : ICON.plus;
+    }
+    const text = cardNote(r, added);
+    let note = el.querySelector(".delta");
+    if (!text) { note?.remove(); continue; }
+    if (!note) { note = document.createElement("p"); note.className = "delta"; el.querySelector(".card-body").append(note); }
+    if (note.textContent !== text) note.textContent = text;
+  }
+  $("#menubar").innerHTML = menuBar();
+  const bar = $("#menubar .menubar");
+  if (bar && !render.hadBar) motion.riseIn(bar, { speed: "slow" });
+  render.hadBar = !!bar;
+}
+
 function card(r) {
   const n = state.filters.servings;
   const p = state.prefs[r.id] || {};
@@ -199,9 +237,7 @@ function card(r) {
   // One line of meta: protein first; side dishes are labelled, mains are the default. Halal lives in the filter and detail sheet.
   const meta = [`${r.proteinPerServing}g 蛋白质`, (r.courses || []).includes("main") ? "" : tagName(state.feed.tags, "courses", (r.courses || [])[0]),
     `${r.minutes} 分钟`].filter(Boolean);
-  // Marginal cost only matters once something is in the list; the basket price lives in the detail sheet.
-  const note = added ? "已在清单"
-    : state.shortlist.length ? `加入 +${money(marginalCost(state.shortlist, r.id, n, state.feed))}` : "";
+  const note = cardNote(r, added);
   const showDeal = state.filters.deals !== "off";
   return `<article class="card" data-id="${esc(r.id)}">
     <div class="media">
@@ -210,7 +246,7 @@ function card(r) {
         ${save >= 0.5 && showDeal ? `<span class="badge save">省 ${money(save)}</span>` : ""}
         ${p.fav ? `<span class="badge mine">已收藏</span>` : p.like ? `<span class="badge mine">喜欢</span>` : ""}
       </button>
-      <button class="add ${added ? "on" : ""}" data-add="${r.id}" aria-pressed="${added}" aria-label="${added ? "移出清单" : "加入清单"}：${esc(r.zh)}">${added ? ICON.check : ICON.plus}</button>
+      <button class="add ${added ? "on" : ""}" data-add="${r.id}" aria-pressed="${added}" aria-label="${esc(addLabel(r, added))}">${added ? ICON.check : ICON.plus}</button>
     </div>
     <div class="card-body">
       <h3>${esc(r.zh)}</h3>
@@ -529,7 +565,8 @@ function toggleShortlist(id) {
     state.shortlist = next;
     toast(`已加入清单（${state.filters.servings} 人份）`);
   }
-  persist(); render();
+  persist();
+  if (state.tab === "recipes") refreshShortlistUI(); else render();
   const btn = document.querySelector(`.add[data-add="${CSS.escape(id)}"]`);
   if (btn && inShortlist(id)) motion.pop(btn);
 }
