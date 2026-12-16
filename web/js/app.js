@@ -4,7 +4,7 @@ import {
   weekStart, localDate, logEntry, weekSummary, compareWeeks, gapSuggestions, pruneLog, isMember,
   progressStatus, NUTRIENT_ZH,
   FREE_MEAL_LIMIT, TRIAL_DAYS, PRICE_MONTHLY, mealCount, withinFreeLimit, memberStatus, startTrial, purchaseMonthly,
-  cancelMembership, fitFreeLimit,
+  cancelMembership, fitFreeLimit, entitlementFor, WAITLIST_ANSWERS,
 } from "./logic.js";
 import * as motion from "./motion.js";
 
@@ -29,7 +29,7 @@ const persist = () => {
   save("prefs", state.prefs); save("checked", state.checked);
   save("profile", state.profile); save("member", state.member); save("log", state.log);
 };
-const member = () => isMember(state.member);
+const member = () => isMemberNow();
 const thisWeek = () => weekSummary(state.log, state.profile || {}, weekStart(new Date()));
 /** This week's gap, only for members: the free home ranking stays as it is. */
 const homeGap = () => (member() ? thisWeek() : null);
@@ -50,7 +50,10 @@ function toast(msg) {
 // ------------------------------------------------------------ membership
 // The only place the app asks "is this person a member?". Swap this for a server check
 // (Supabase + Stripe/RevenueCat) when real payment exists.
-const entitlement = () => memberStatus(state.member);
+const entitlement = () => entitlementFor(state.member);
+// Public-beta sign-up form (Google Forms / Tally). Empty until Daniel makes one;
+// then answers "愿意" / "看价格再说" also offer to leave contact details.
+const WAITLIST_URL = "";
 const isMemberNow = () => entitlement().active;
 const meals = (entries = state.shortlist) => mealCount(entries, state.feed, state.filters.servings);
 const fmtDate = (ms) => new Date(ms).toLocaleDateString("zh-CN", { month: "long", day: "numeric" });
@@ -90,6 +93,26 @@ function openPaywall(ctx = {}) {
   </div>`);
 }
 
+/** Fake-door test: ask whether they would pay after the beta. Answer stays on the phone. */
+function openWaitlist(answer) {
+  const prev = load("waitlist", null);
+  if (answer) save("waitlist", { answer, at: Date.now() });
+  const now = answer || prev?.answer;
+  const opts = Object.entries(WAITLIST_ANSWERS).map(([k, zh]) =>
+    `<button class="btn${now === k ? " primary" : ""}" data-waitlist="${k}">${zh}</button>`).join("");
+  showSheet(`<div class="panel paywall waitlist">
+    <button class="close" data-close aria-label="关闭">✕</button>
+    <span class="pw-ico">${ICON.calendar}</span>
+    <h2>${answer ? "谢谢你告诉我们" : "公测结束后还想用会员吗？"}</h2>
+    <p class="sub">公测期间会员功能全部免费，不收钱。公测结束后，你愿意每月付 A$${PRICE_MONTHLY} 继续用「清单不限顿数、本周备菜、饮食日志」吗？</p>
+    <div class="wl-opts">${opts}</div>
+    ${WAITLIST_URL && (now === "yes" || now === "maybe")
+      ? `<a class="btn primary big" href="${esc(WAITLIST_URL)}" target="_blank" rel="noopener">留个联系方式，上线时通知我</a>` : ""}
+    <p class="note">你的选择只存在这台手机上。</p>
+  </div>`);
+  if (answer) render();
+}
+
 function openCheckout() {
   showSheet(`<div class="panel checkout">
     <button class="close" data-close aria-label="关闭">✕</button>
@@ -115,6 +138,13 @@ function unlocked(msg) {
 
 function memberCard() {
   const s = entitlement();
+  if (s.plan === "beta") {
+    const w = load("waitlist", null);
+    return `<div class="member-card on">
+      <div><span class="tier">公测版</span><b>会员功能全部免费</b>
+      <p>${w ? `你选了「${WAITLIST_ANSWERS[w.answer]}」· 谢谢` : `公测结束后 A$${PRICE_MONTHLY}/月`}</p></div>
+      <button class="btn small" data-waitlist>${w ? "改一下" : "想继续用"}</button></div>`;
+  }
   if (s.active) {
     return `<div class="member-card on">
       <div><span class="tier">会员</span><b>${s.plan === "trial" ? "免费试用中" : "月费会员"}</b>
@@ -213,7 +243,7 @@ function card(r) {
       <button class="add ${added ? "on" : ""}" data-add="${r.id}" aria-pressed="${added}" aria-label="${added ? "移出清单" : "加入清单"}：${esc(r.zh)}">${added ? ICON.check : ICON.plus}</button>
     </div>
     <div class="card-body">
-      <h3>${esc(r.zh)}</h3>
+      <h2>${esc(r.zh)}</h2>
       <p class="meta">${meta.map(esc).join(" · ")}</p>
       <p class="price"><span class="now num">${money(r.costPerServing)}</span><span class="unit">/份</span></p>
       ${note ? `<p class="delta">${note}</p>` : ""}
@@ -328,9 +358,9 @@ function openProfile(first = false) {
     ${first ? "" : '<button class="close" data-close aria-label="关闭">✕</button>'}
     <h2>${first ? "欢迎来到超市助手" : "修改我的资料"}</h2>
     <p class="sub">用来算你每顿需要多少蛋白质和蔬菜。只存在这台手机上，不上传。</p>
-    <h4>性别</h4>
+    <h3>性别</h3>
     <div class="actions"><button class="btn ${pf.sex === "f" ? "primary" : ""}" data-sex="f">女</button><button class="btn ${pf.sex === "m" ? "primary" : ""}" data-sex="m">男</button></div>
-    <h4>体重（kg，可不填）</h4>
+    <h3>体重（kg，可不填）</h3>
     <input id="weight" type="number" inputmode="decimal" min="25" max="250" placeholder="例如 60" value="${pf.weightKg ?? ""}">
     <div class="actions" style="margin-top:18px"><button class="btn primary" data-saveprofile ${pf.sex ? "" : "disabled"}>${first ? "开始" : "保存"}</button></div>
   </div>`);
@@ -344,7 +374,8 @@ function renderFavs() {
     <h2 class="mine-h">我的收藏 <small>收藏的菜在今日推荐里排得更靠前</small></h2>
     ${favs.length ? `<div class="list row">${favs.map(card).join("")}</div>`
       : `<p class="mine-empty">还没有收藏。做完一道菜后点「收藏」，它会出现在这里。</p>`}
-    <h2 class="mine-h" id="cook-log">烹饪记录</h2>${renderLog()}`;
+    <h2 class="mine-h" id="cook-log">烹饪记录</h2>${renderLog()}
+    <a class="about-link" href="about.html">关于和隐私</a>`;
 }
 
 // ------------------------------------------------------------ shortlist
@@ -410,13 +441,13 @@ function openDetail(id) {
     ${r.image ? `<img class="detail-img" src="${esc(r.image)}" alt="${esc(r.zh)}"${imgReady(r.image)}><p class="img-note">图片为示意${r.imageCredit ? ` · <a href="${esc(r.imageCredit)}" target="_blank" rel="noopener">图片来自 Unsplash</a>` : ""}</p>` : ""}
     <h2>${r.image ? "" : r.emoji + " "}${esc(r.zh)}</h2>
     <div class="stats"><span>蛋白质 <b>${r.proteinPerServing}g</b>/份</span><span><b>${r.kcalPerServing}</b> kcal/份</span><span>蔬菜 <b>${r.vegServesPerServing}</b> 份</span><span>⏱ ${r.minutes} 分钟</span><span>${n} 人份 <b>${money(c.used)}</b></span><span>整包买齐 <b>${money(c.basket)}</b></span>${r.halal ? "<span>清真</span>" : ""}</div>
-    <h4>食材（${n} 人份）</h4>
+    <h3>食材（${n} 人份）</h3>
     ${r.ingredients.map((l) => { const p = state.feed.products[l.productId]; return `<div class="ing">
       <div>${esc(p.zh)} ${l.main ? "<span class='tag'>主料</span>" : ""} · ${l.g * n}g<div class="pname">${esc(p.name)} ${esc(p.size || "")}</div>${dealText(p)}</div>
       <div class="right">${money(p.price)}${p.wasPrice ? ` <s class="pname">${money(p.wasPrice)}</s>` : ""}<div class="pname">${money(p.unitPriceKg)}/kg</div>${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">Coles ↗</a>` : ""}</div></div>`; }).join("")}
     <div class="note">家里常备（不计价）：${r.pantry.map(esc).join("、")}</div>
     ${r.hasMeat && r.halal ? `<div class="note">本菜不含猪肉和酒。肉类请选择带清真认证标志的产品。</div>` : ""}
-    <h4>做法</h4><ol class="steps">${r.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>
+    <h3>做法</h3><ol class="steps">${r.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>
     <div class="actions" style="margin-top:18px">
       <button class="btn ${added ? "added" : "primary"}" data-add="${r.id}">${added ? "✓ 已在清单" : "＋ 加入清单"}</button>
       <button class="btn" data-cook="${r.id}">开始烹饪</button>
@@ -582,7 +613,7 @@ function checkIncomingShare() {
 }
 
 document.addEventListener("click", (e) => {
-  const t = e.target.closest("[data-ate],[data-logdel],[data-undolog],[data-profile],[data-sex],[data-saveprofile],[data-open],[data-add],[data-cook],[data-step],[data-done],[data-star],[data-like],[data-fav],[data-close],[data-share],[data-clear],[data-es],[data-unhide],[data-tab],[data-import],[data-paywall],[data-trial],[data-buy],[data-pay],[data-cancel-member]");
+  const t = e.target.closest("[data-ate],[data-logdel],[data-undolog],[data-profile],[data-sex],[data-saveprofile],[data-open],[data-add],[data-cook],[data-step],[data-done],[data-star],[data-like],[data-fav],[data-close],[data-share],[data-clear],[data-es],[data-unhide],[data-tab],[data-import],[data-paywall],[data-waitlist],[data-trial],[data-buy],[data-pay],[data-cancel-member]");
   if (!t) { if (e.target.id === "sheet" || e.target.classList.contains("scrim")) closeSheet(); return; }
   const d = t.dataset;
   if (d.tab) {
@@ -592,6 +623,7 @@ document.addEventListener("click", (e) => {
     if (changed) for (const el of [$("#hero"), $("#cuisine-bar"), $("main")]) if (!el.hidden) motion.fadeIn(el);
   }
   else if (d.paywall !== undefined) openPaywall();
+  else if (d.waitlist !== undefined) openWaitlist(d.waitlist || null);
   else if (d.trial !== undefined) { state.member = startTrial(state.member); unlocked(`已开通 ${TRIAL_DAYS} 天免费试用`); }
   else if (d.buy !== undefined) openCheckout();
   else if (d.pay !== undefined) { state.member = purchaseMonthly(state.member); unlocked("已开通会员"); }
@@ -709,4 +741,13 @@ async function init() {
   window.addEventListener("hashchange", checkIncomingShare);
 }
 
+// Offline cache for the installed app. Not in PR previews (same origin as the
+// live site) and not in the single-file demo. See docs/specs/launch-readiness.md.
+function registerServiceWorker() {
+  if (!("serviceWorker" in navigator) || window.__FEED__ || location.pathname.includes("/pr-preview/")) return;
+  if (location.protocol !== "https:" && location.hostname !== "localhost") return;
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+
+registerServiceWorker();
 init().catch((err) => { $("#view-recipes").innerHTML = `<div class="empty">加载失败：${esc(err.message)}</div>`; });

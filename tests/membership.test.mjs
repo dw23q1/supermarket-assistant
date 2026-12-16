@@ -92,3 +92,28 @@ test("省多少: the prompt's saving is the shopping list saving with the new di
   const s = shoppingList(five, feed).saving;
   assert.ok(s >= 0);
 });
+
+// docs/specs/beta-free.md section 5.
+import { entitlementFor, BETA_FREE, WAITLIST_ANSWERS } from "../web/js/logic.js";
+
+test("公测开: no member data still counts as a member (plan beta)", () => {
+  const s = entitlementFor(null, true, t0);
+  assert.equal(s.active, true);
+  assert.equal(s.plan, "beta");
+});
+
+test("公测开: an earlier trial stays marked as used", () => {
+  const s = entitlementFor(startTrial(null, t0 - 40 * DAY), true, t0);
+  assert.equal(s.plan, "beta");
+  assert.equal(s.trialUsed, true);
+});
+
+test("公测关: back to the membership.md rules", () => {
+  assert.equal(entitlementFor(null, false, t0).active, false);
+  assert.equal(entitlementFor(startTrial(null, t0), false, t0 + DAY).plan, "trial");
+});
+
+test("beta is switched on and the waitlist has three answers", () => {
+  assert.equal(BETA_FREE, true);
+  assert.deepEqual(Object.keys(WAITLIST_ANSWERS), ["yes", "maybe", "no"]);
+});

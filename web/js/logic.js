@@ -309,6 +309,8 @@ export function pruneLog(log, now = new Date()) {
 export const FREE_MEAL_LIMIT = 4;
 export const TRIAL_DAYS = 30;
 export const PRICE_MONTHLY = 5.99;
+/** Public beta: everyone gets member features for free (docs/specs/beta-free.md). */
+export const BETA_FREE = true;
 const DAY_MS = 86400000;
 
 /**
@@ -353,6 +355,15 @@ export function memberStatus(member, now = Date.now()) {
     trialUsed: Boolean(m.trialUsed || m.trialStart != null || plan === "trial"),
   };
 }
+
+/** What the app should treat this person as. During the free beta everyone is a member;
+ * trialUsed is kept so a trial cannot be restarted after the beta ends. */
+export function entitlementFor(member, beta = BETA_FREE, now = Date.now()) {
+  const s = memberStatus(member, now);
+  return beta ? { active: true, plan: "beta", until: null, daysLeft: null, trialUsed: s.trialUsed } : s;
+}
+
+export const WAITLIST_ANSWERS = { yes: "愿意", maybe: "看价格再说", no: "不会付" };
 
 export function isMember(member, now = Date.now()) {
   return memberStatus(member, now).active;
