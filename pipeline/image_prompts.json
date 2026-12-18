@@ -1,6 +1,6 @@
 {
  "_note": "Prompts for scripts/generate_images.py. Keep the prefix fixed so every dish image shares one style. Describe only ingredients the recipe really uses. Never name a brand, artist or character.",
- "prefix": "Realistic, appetizing editorial food photograph for a recipe app. One home-cooked serving in a plain matte white ceramic bowl or plate, shot from a 45-degree angle, the dish slightly right of centre and filling about 60% of the frame. Plain warm cream background (#FFF1D6) filling the whole frame, no table texture. Soft natural daylight from the upper left, crisp but gentle shadow, true-to-life colours, sharp focus on the food. Realistic portion, only the listed ingredients, no garnish that is not listed. One simple utensil at most. No text, no letters, no logo, no brand, no packaging, no people, no hands. Keep the top-left and bottom-left corners plain. Landscape 3:2.",
+ "prefix": "Realistic, appetizing editorial food photograph for a recipe app. One home-cooked serving in a plain matte white ceramic bowl or plate, shot from a 45-degree angle, the dish exactly centred, with the whole bowl or plate (and any side bowl) fitting inside the central square of the frame, because the app crops the picture to a square on its cards. Plain warm cream background (#FFF1D6) filling the whole frame, no table texture. Soft natural daylight from the upper left, crisp but gentle shadow, true-to-life colours, sharp focus on the food. Realistic portion, only the listed ingredients, no garnish that is not listed. One simple utensil at most. No text, no letters, no logo, no brand, no packaging, no people, no hands. Keep all four corners plain background, because the app puts labels in the top-left and a button in the bottom-right. Landscape 3:2.",
  "dishes": {
   "chicken-broccoli-rice": "Chinese egg fried rice with diced chicken breast and small broccoli florets, golden scrambled egg pieces, light soy sauce colour.",
   "beef-bolognese": "Spaghetti topped with a rich beef mince and tomato sauce with tiny diced carrot.",
@@ -20,7 +20,7 @@
   "chicken-noodle-soup": "A bowl of clear chicken noodle soup with sliced chicken breast, noodles, carrot and spinach, a few spring onion slices.",
   "korean-beef-bowl": "Korean-style rice bowl topped with glossy soy-marinated beef strips, julienned carrot and seasoned blanched spinach, a few sesame seeds.",
   "dakgalbi": "Korean spicy red chicken thigh stir-fry with sweet potato slices and capsicum, steamed rice on the side.",
-  "korean-steamed-egg": "Fluffy, puffed Korean steamed egg in a small dark stone pot, sprinkled with chopped spring onion.",
+  "korean-steamed-egg": "Fluffy, puffed Korean steamed egg in a small plain white ceramic bowl, sprinkled with chopped spring onion.",
   "oyakodon": "Japanese oyakodon: bowl of rice topped with simmered chicken thigh pieces, onion and softly set egg in light broth.",
   "teriyaki-salmon": "Glazed teriyaki salmon fillet on steamed rice with blanched broccoli florets.",
   "nikujaga": "Japanese nikujaga: simmered beef slices, potato and carrot chunks in a light soy broth.",

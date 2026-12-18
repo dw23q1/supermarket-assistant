@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-11T20:37:07+00:00",
+ "generatedAt": "2026-12-18T10:04:38+00:00",
  "store": "Coles 悉尼 CBD（邮编 2000）",
  "isSample": true,
  "rejectedRows": 0,
@@ -853,8 +853,8 @@
    "dealLevel": 2,
    "realDealCount": 3,
    "mainRealDealCount": 1,
-   "image": null,
-   "imageCredit": null,
+   "image": "https://images.unsplash.com/photo-1680674774705-90b4904b3a7f?w=900&h=600&fit=crop&q=70&auto=format",
+   "imageCredit": "https://unsplash.com/photos/a-plate-of-rice-with-shrimp-and-vegetables-o6Oq7rBMqVc",
    "score": 58.8
   },
   {
@@ -955,8 +955,8 @@
    "dealLevel": 3,
    "realDealCount": 1,
    "mainRealDealCount": 1,
-   "image": null,
-   "imageCredit": null,
+   "image": "https://images.unsplash.com/photo-1766323106504-6b44debfa313?w=900&h=600&fit=crop&q=70&auto=format",
+   "imageCredit": "https://unsplash.com/photos/steamed-green-vegetables-with-garlic-on-a-white-plate-SlTylsFk63I",
    "score": 53.95
   },
   {
@@ -1140,8 +1140,8 @@
    "dealLevel": 3,
    "realDealCount": 3,
    "mainRealDealCount": 1,
-   "image": null,
-   "imageCredit": null,
+   "image": "https://images.unsplash.com/photo-1771384552858-feb0574f958d?w=900&h=600&fit=crop&q=70&auto=format",
+   "imageCredit": "https://unsplash.com/photos/a-delicious-meal-of-grilled-salmon-with-rice-and-vegetables-fahnPDK0GQA",
    "score": 40.13
   },
   {
@@ -1209,8 +1209,8 @@
    "dealLevel": 2,
    "realDealCount": 2,
    "mainRealDealCount": 2,
-   "image": "https://images.unsplash.com/photo-1608219992759-8d74ed8d76eb?w=900&h=600&fit=crop&q=70&auto=format",
-   "imageCredit": "https://unsplash.com/photos/pasta-dish-on-white-ceramic-bowl-wTBGTwHlf0c",
+   "image": "https://images.unsplash.com/photo-1791410300150-0752bc56717c?w=900&h=600&fit=crop&q=70&auto=format",
+   "imageCredit": "https://unsplash.com/photos/pasta-with-creamy-mushroom-sauce-G99JLO2lDyQ",
    "score": 39.03
   },
   {
@@ -1334,8 +1334,8 @@
    "dealLevel": 2,
    "realDealCount": 3,
    "mainRealDealCount": 1,
-   "image": null,
-   "imageCredit": null,
+   "image": "https://images.unsplash.com/photo-1781976250672-87b5f123c031?w=900&h=600&fit=crop&q=70&auto=format",
+   "imageCredit": "https://unsplash.com/photos/japanese-rice-bowl-with-grilled-meat-and-side-dishes-RGuVnG9zbcs",
    "score": 37.92
   },
   {
@@ -1393,8 +1393,8 @@
    "dealLevel": 1,
    "realDealCount": 1,
    "mainRealDealCount": 1,
-   "image": null,
-   "imageCredit": null,
+   "image": "https://images.unsplash.com/photo-1689860892307-7db54ab276ba?w=900&h=600&fit=crop&q=70&auto=format",
+   "imageCredit": "https://unsplash.com/photos/a-bowl-of-stew-with-potatoes-carrots-and-meat-WgrOML7JhSU",
    "score": 37.67
   },
   {
@@ -1790,8 +1790,8 @@
    "dealLevel": 1,
    "realDealCount": 2,
    "mainRealDealCount": 0,
-   "image": null,
-   "imageCredit": null,
+   "image": "https://images.unsplash.com/photo-1708782344490-9026aaa5eec7?w=900&h=600&fit=crop&q=70&auto=format",
+   "imageCredit": "https://unsplash.com/photos/a-bowl-of-chicken-curry-next-to-a-bowl-of-rice-tsQhEvzU6MQ",
    "score": 11.97
   },
   {
@@ -1854,8 +1854,8 @@
    "dealLevel": 1,
    "realDealCount": 1,
    "mainRealDealCount": 0,
-   "image": "https://images.unsplash.com/photo-1615557960916-5f4791effe9d?w=900&h=600&fit=crop&q=70&auto=format",
-   "imageCredit": "https://unsplash.com/photos/grilled-meat-on-black-round-plate-YMkX5NjURhk",
+   "image": "https://images.unsplash.com/photo-1708782342502-0ae2053682c2?w=900&h=600&fit=crop&q=70&auto=format",
+   "imageCredit": "https://unsplash.com/photos/a-roasted-chicken-in-a-bowl-with-potatoes-and-parsley-sW_ouGvUJgk",
    "score": 10.42
   },
   {
@@ -1905,8 +1905,8 @@
    "dealLevel": 0,
    "realDealCount": 0,
    "mainRealDealCount": 0,
-   "image": null,
-   "imageCredit": null,
+   "image": "https://images.unsplash.com/photo-1762305194201-077e7e23ccf2?w=900&h=600&fit=crop&q=70&auto=format",
+   "imageCredit": "https://unsplash.com/photos/crispy-fried-tofu-cubes-sprinkled-with-green-onions-N0lnO0gZlW8",
    "score": 10.0
   },
   {
@@ -2023,8 +2023,8 @@
    "dealLevel": 1,
    "realDealCount": 1,
    "mainRealDealCount": 0,
-   "image": null,
-   "imageCredit": null,
+   "image": "https://images.unsplash.com/photo-1766050587783-1c90751275dd?w=900&h=600&fit=crop&q=70&auto=format",
+   "imageCredit": "https://unsplash.com/photos/a-plate-of-rice-with-grilled-chicken-and-fried-egg-g0Xbz3bVrSA",
    "score": 9.89
   },
   {
@@ -2082,8 +2082,8 @@
    "dealLevel": 1,
    "realDealCount": 1,
    "mainRealDealCount": 0,
-   "image": null,
-   "imageCredit": null,
+   "image": "https://images.unsplash.com/photo-1789977968137-67d77ef9b439?w=900&h=600&fit=crop&q=70&auto=format",
+   "imageCredit": "https://unsplash.com/photos/beef-and-egg-rice-bowl-82haFYuXCWQ",
    "score": 9.65
   },
   {
@@ -2127,8 +2127,8 @@
    "dealLevel": 0,
    "realDealCount": 0,
    "mainRealDealCount": 0,
-   "image": null,
-   "imageCredit": null,
+   "image": "https://images.unsplash.com/photo-1770966666356-3f022a79b8ea?w=900&h=600&fit=crop&q=70&auto=format",
+   "imageCredit": "https://unsplash.com/photos/steamed-egg-custard-with-crab-and-mushroom-7iin878WAZY",
    "score": 8.96
   },
   {
@@ -2192,8 +2192,8 @@
    "dealLevel": 1,
    "realDealCount": 1,
    "mainRealDealCount": 0,
-   "image": null,
-   "imageCredit": null,
+   "image": "https://images.unsplash.com/photo-1767974877206-a594e0b1008e?w=900&h=600&fit=crop&q=70&auto=format",
+   "imageCredit": "https://unsplash.com/photos/a-plate-of-glistening-chicken-and-green-peppers-TCYcFgCSCZE",
    "score": 8.29
   },
   {
@@ -2264,8 +2264,8 @@
    "dealLevel": 1,
    "realDealCount": 1,
    "mainRealDealCount": 0,
-   "image": null,
-   "imageCredit": null,
+   "image": "https://images.unsplash.com/photo-1775198178204-f127498a97a5?w=900&h=600&fit=crop&q=70&auto=format",
+   "imageCredit": "https://unsplash.com/photos/minced-pork-basil-over-rice-with-fried-egg-and-drinks-FXD2AES0y5A",
    "score": 8.0
   },
   {
@@ -2322,8 +2322,8 @@
    "dealLevel": 1,
    "realDealCount": 1,
    "mainRealDealCount": 0,
-   "image": null,
-   "imageCredit": null,
+   "image": "https://images.unsplash.com/photo-1788603913464-cc204d311c13?w=900&h=600&fit=crop&q=70&auto=format",
+   "imageCredit": "https://unsplash.com/photos/stir-fried-green-beans-with-chili-SiNy1z5kn1M",
    "score": 7.56
   },
   {
